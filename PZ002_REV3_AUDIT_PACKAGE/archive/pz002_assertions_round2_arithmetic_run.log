@@ -1,0 +1,187 @@
+
+==============================================================================
+A1  TASK FAMILIES: REACHABLE SETS, F6 GRAMMAR CENSUS, RANGES, SPLITS
+==============================================================================
+  PASS  A1 |R1| = 49                                               min=-9 max=81
+  PASS  A1 R1 gap examples absent                                  
+  PASS  A1 |R5| = 17                                               min=-1 max=18
+  PASS  A1 R5 gaps {13,15,17} absent                               
+  PASS  A1 F6 census 10 + 300 + 8000 = 8310                        1-tok=10 3-tok=300 5-tok=8000 total=8310
+  PASS  A1 |R6| = 172 = full interval [-81,90]                     min=-81 max=90
+  PASS  A1 F6 pools                                                |contains7|=2226 |form|=2000 |form&7|=542 free=4626
+  PASS  A1 union arithmetic 8310-|A u B| = free                    
+  PASS  A1 F6 7-token census = 200000                              n=200000
+  PASS  A1 F6 7-token range = [-90, 99]                            min=-90 max=99 |distinct|=190
+  PASS  A1 F6 7-token 190 distinct targets                         
+  PASS  A1 parenthesized census 9000 + 9000 = 18000                
+  INFO  paren '(a o1 b) o2 c': range [-81, 729], targets in R6: 8580/9000 instances
+  INFO  paren 'a o1 (b o2 c)': range [-81, 729], targets in R6: 8580/9000 instances
+
+==============================================================================
+A2  F2 RANDOM BASELINE: EXACT PER-INPUT PROBABILITY AND EXPECTATION
+==============================================================================
+  PASS  A2 p(t) formula: 8 fixed inputs, all 8! permutations enumerated count == prod m_v! for each
+  INFO  per-input p range: 2.480159e-05 (all distinct) .. 1.0 (all equal)
+  PASS  A2 E[prod m_v!]: partition method == DP method             both exact
+  PASS  A2 E[p] == E[prod m_v!]/8! exactly                         E[p] = 13037986273/400000000000000
+  PASS  A2 small-case identity (81 inputs x 24 perms)              
+  PASS  A2 small-case E[p]: brute == partition == DP               5/27
+  PASS  A2 Monte Carlo within 3.5 sigma of analytic                obs=55 expected=65.2 sigma=8.1 rate=2.750e-05 analytic=3.259497e-05
+  PASS  A2 retired revision-2 value 2.0473e-05 differs from exact E[p] old=2.047300e-05 new=3.259497e-05 ratio=1.5921
+  PASS  A2 P(>=1 duplicate) = 0.249694 (6 dp)                      exact = 0.249693610182
+  INFO  P(max multiplicity >= 3) = 0.005767 -> 200-sample axis needs ~34680 generator draws (feasible)
+  PASS  A2 duplicate-heavy axis feasible                           
+  INFO  EXACT E[p] = 13037986273/400000000000000 = 3.259496568250e-05
+
+==============================================================================
+A3  NEURAL PARAMETER BUDGET (S4), LAYER BY LAYER
+==============================================================================
+  PASS  A3 F1 family = 1369                                        dense 5->24=144 + dense 24->49=1225
+  PASS  A3 F2 family = 552                                         dense 8->32=288 + dense 32->8=264
+  PASS  A3 F3 family = 241                                         dense 8->24=216 + dense 24->1=25
+  PASS  A3 F4 family = 341                                         dense 8->24=216 + dense 24->5=125
+  PASS  A3 F5 family = 617                                         dense 7->24=192 + dense 24->17=425
+  PASS  A3 F6 family = 5128                                        embedding 14x6=84 + dense 30->24=744 + dense 24->172=4300
+  PASS  A3 GRAND TOTAL = 8248 (budget 1000-10000)                  total=8248 fp32=32992B fp16=16496B
+
+==============================================================================
+A4  F3 GENERATORS: INDEXING, FEASIBILITY, SPLITS, FITTED-RULE BASELINE
+==============================================================================
+  PASS  A4 G1 arithmetic conditional t1 ranges non-empty           t1 in [max(0,-8d), 9999-8d]
+  PASS  A4 G2 r=2 feasible t1 in [1,39]                            39*256=9984 40*256=10240
+  PASS  A4 G2 r=3 feasible t1 = {1}                                1*6561=6561 2*6561=13122
+  PASS  A4 G3 alternating conditional ranges non-empty (base + shift) 
+  PASS  A4 G3 path bounds hold at conditional range endpoints      
+  PASS  A4 G4 quadratic 100% feasible (no resampling)              max t9 = 311
+  PASS  A4 G4 shift (a in [51,100], b in [21,40]) feasible         max t9 = 541
+  PASS  A4 longer G1 feasible (12 steps)                           
+  PASS  A4 longer G2 r=2 t1 in {1,2}; r=3 inapplicable             2*4096=8192 3*4096=12288 3^12=531441
+  PASS  A4 longer G3 feasible                                      
+  PASS  A4 longer G4 t13 max = 479 <= 9999                         
+  PASS  A4 complexity (cubic, c in [0,5]) t13 max = 3352 <= 9999   
+  PASS  A4 fitted-rule recovers arithmetic exactly                 picked=arithmetic pred=156.00 true=156
+  PASS  A4 fitted-rule recovers geometric exactly                  picked=geometric pred=768.00 true=768
+  PASS  A4 fitted-rule recovers alternating exactly                picked=alternating pred=504.00 true=504
+  PASS  A4 fitted-rule recovers quadratic exactly                  picked=quadratic pred=136.00 true=136
+  PASS  A4 fitted-rule MISpredicts on cubic (axis property)        picked=quadratic pred=587.0 true=839
+  PASS  A4 constant sequence: S2 exact test predicts t9 exactly    pred=7.0
+  PASS  A4 no F3 generator emits constant sequences (G1 requires d != 0) 
+  PASS  A4 alternating p=q is period-2, not constant               
+
+==============================================================================
+A5  F4 CLASS DEFINITIONS, PRECEDENCE, SAMPLERS, AXES
+==============================================================================
+  PASS  A5 label (5, 5, 5, 5)...        -> arithmetic  (multi-match 2) got arithmetic/2
+  PASS  A5 label (1, 2, 4, 8)...        -> geometric   (multi-match 1) got geometric/1
+  PASS  A5 label (10, 12, 10, 12)...    -> alternating (multi-match 2) got alternating/2
+  PASS  A5 label (3, 7, 9, 3)...        -> periodic    (multi-match 1) got periodic/1
+  PASS  A5 label (2, 4, 6, 8)...        -> arithmetic  (multi-match 1) got arithmetic/1
+  PASS  A5 label (0, 0, 0, 0)...        -> arithmetic  (multi-match 2) got arithmetic/2
+  PASS  A5 label (96, 48, 24, 12)...    -> none        (multi-match 0) got none/0
+  PASS  A5 label (0, 99, 1, 98)...      -> none        (multi-match 0) got none/0
+  PASS  A5 proof: no 8-term integer-ratio GP fits [0,99]           min t8 = 1*128 = 128 > 99
+  INFO  rational-ratio case: t1 divisible by q^7 >= 128 > 99; negative
+        ratios leave [0,99]; hence the class was unsamplable as declared.
+  PASS  A5 r=2 t1 in [1,78] under [0,9999]                         78*128=9984 79*128=10112
+  PASS  A5 r=3 t1 in [1,4] under [0,9999]                          4*2187=8748 5*2187=10935
+  PASS  A5 train/shift split r=2: train [1,39], unseen-values [40,78] 
+  PASS  A5 F4 arithmetic conditional ranges non-empty (base + shift) 
+  PASS  A5 F4 alternating conditional ranges non-empty (base + shift) 
+  PASS  A5 length-16 geometric inapplicable (min |t16| = 2^15 > 9999) 
+  PASS  A5 length-16 periodic L=8 detectable                       
+  PASS  A5 length-16 arithmetic feasible                           
+  PASS  A5 complexity decoys all labeled none                      (5, 9, 15, 23)->none; (10, 13, 16, 19)->none; (2, 4, 8, 16)->none; (500, 504, 501, 505)->none
+  PASS  A5 F4 quotas 400x5=2000, 100x5=500 (val), 100x5=500 (test-id) 
+
+==============================================================================
+A6  EXTENDED-FORM AXES: F1 THREE-OPERAND CHAINS, F5 TWO-RULE CHAINS
+==============================================================================
+  PASS  A6 F1 chain pool = 9000                                    
+  INFO  F1 chain value range [-81, 729]; 7378/9000 instances inside R1; 195 distinct values
+  PASS  A6 F1 unseen-combinations: 20 held-out pairs x 3 ops = 60 combos 
+  INFO  F1 unseen-values [10,19]^2 x 3 ops: 154/300 targets inside R1
+  PASS  A6 F5 chain intermediates within declared domain [-1,18]   intermediate range [-1, 18]
+  PASS  A6 F5 chain pool = 360 instances                           
+  INFO  F5 chain reachable set: |R5chain| = 32, range [-8, 36]
+  INFO  F5 unseen-values (x in [10,19]): 32/60 targets inside R5
+  PASS  A6 F5 unseen-combinations: 12 held-out of 60 (rule,x) combos 
+
+==============================================================================
+A7  S5 CASE-MEMORY AND S1 TABLE: EXACT BYTE SCHEMAS
+==============================================================================
+  INFO  S5 F1  payload= 7 B  record=13..13 B  fields: op u8, a u8, b u8, y i16, y_hat i16
+  INFO  S5 F2  payload=24 B  record=42..50 B  fields: x 8xu8, y sorted 8xu8, y_hat 8xu8
+  INFO  S5 F3  payload=20 B  record=38..62 B  fields: t1..t8 8xu16, y u16, y_hat i16
+  INFO  S5 F4  payload=18 B  record=36..60 B  fields: x 8xu16, label u8, y_hat u8
+  INFO  S5 F5  payload= 4 B  record=10..11 B  fields: rule u8, x u8, y i8, y_hat i8
+  INFO  S5 F6  payload= 9 B  record=13..17 B  fields: tokens 5xu8, y i16, y_hat i16
+  PASS  A7 S5 per-six-family record sums min=152 max=213           at C=1000/family: 152000 .. 213000 bytes raw store
+  PASS  A7 store file header = 20 B                                magic 8 + version 2 + family 1 + reserved 1 + count 4 + capacity 4
+  PASS  A7 S1 per-six-family record sums min=74 max=135            at C=1000/family: 74000 .. 135000 bytes
+
+==============================================================================
+A8  STATISTICS: STANDARD ERROR VS 95% CONFIDENCE INTERVALS
+==============================================================================
+  INFO  n=200: SE = 0.035355 (3.54 pp); Wilson95 [0.431361, 0.568639] (+-6.86 pp); Wald95 [0.430705, 0.569295]
+  INFO  n=500: SE = 0.022361 (2.24 pp); Wilson95 [0.456341, 0.543659] (+-4.37 pp); Wald95 [0.456174, 0.543826]
+  PASS  A8 SE(0.5, n=200) = 0.035355 (3.54 pp)                     0.035355
+  PASS  A8 SE(0.5, n=500) = 0.022361 (2.24 pp)                     0.022361
+  PASS  A8 Wilson95(0.5, n=200) = [0.431361, 0.568639]             [0.431361, 0.568639]
+  PASS  A8 Wilson95(0.5, n=500) = [0.456341, 0.543659]             [0.456341, 0.543659]
+  PASS  A8 Wald half-width (1.96*SE) != Wilson half-width (why Wald is not primary) wald hw=0.069295 wilson hw=0.068639
+
+==============================================================================
+A9  QUOTAS, POOLS, AND SPLIT-INTERSECTION ARITHMETIC
+==============================================================================
+  PASS  A9 F1 quotas 667+667+666=2000; 167+167+166=500 (val & test-id) 
+  PASS  A9 F5 quotas 334x2+333x4=2000; 84x3+83x2+82=500            
+  PASS  A9 F3 quotas 500x4=2000; 125x4=500 (val & test-id)         
+  PASS  A9 F4 quotas 400x5=2000; 100x5=500 (val & test-id)         
+  PASS  A9 F6 pool: train+val+test-id = 3000 <= 4626; remainder 1626 >= 200 remaining free = 1626
+  PASS  A9 F6 axis pools >= 200: contains7=2226, form=2000, 7-token=200000, paren=18000, distshift=1626 
+  PASS  A9 F6 intersection arithmetic: axis pools disjoint from train/val by construction; |form & contains7| = 542 reported 
+  PASS  A9 per-family split counts: 2000 + 500 + 500 + 5x200 axes  
+
+==============================================================================
+A10 SEED DERIVATION DETERMINISM
+==============================================================================
+  PASS  A10 derive_seed is deterministic across calls              sha256(root|purpose|family|split|index)[:8]
+  PASS  A10 distinct purposes give distinct streams                
+
+==============================================================================
+A11 SPEC-CONSTANT CROSS-CHECK (single source of truth)
+==============================================================================
+  PASS  A11 spec[R1 count] == computed                             49 == 49
+  PASS  A11 spec[R5 count] == computed                             17 == 17
+  PASS  A11 spec[R6 count] == computed                             172 == 172
+  PASS  A11 spec[F6 census] == computed                            8310 == 8310
+  PASS  A11 spec[F6 contains-7] == computed                        2226 == 2226
+  PASS  A11 spec[F6 form a(+|-)b*c] == computed                    2000 == 2000
+  PASS  A11 spec[F6 form&7] == computed                            542 == 542
+  PASS  A11 spec[F6 free pool] == computed                         4626 == 4626
+  PASS  A11 spec[F6 7-token census] == computed                    200000 == 200000
+  PASS  A11 spec[F6 paren census] == computed                      18000 == 18000
+  PASS  A11 spec[F1 chain pool] == computed                        9000 == 9000
+  PASS  A11 spec[F5 chain pool] == computed                        360 == 360
+  PASS  A11 spec[param total] == computed                          8248 == 8248
+  PASS  A11 spec[S5 record sum min] == computed                    152 == 152
+  PASS  A11 spec[S5 record sum max] == computed                    213 == 213
+  PASS  A11 spec[S1 record sum min] == computed                    74 == 74
+  PASS  A11 spec[S1 record sum max] == computed                    135 == 135
+  PASS  A11 spec[P(dup) 6dp] == computed                           0.249694 == 0.249694
+
+==============================================================================
+ALL DESIGN ASSERTIONS PASSED
+Corrected design constants for specification revision 3:
+  E[p] exact                = 3.259496568250e-05  (retires 2.0473e-05)
+  F1 chain target range     = [-81, 729], 7378/9000 in R1
+  F1 unseen-values in R1    = 154/300
+  F5 chain reachable set    = |R5chain|=32, range [-8, 36]
+  F5 unseen-values in R5    = 32/60
+  F6 paren in R6 (instances) = 8580/9000 (shape 1), 8580/9000 (shape 2)
+  S5 raw store at C=1000    = 152000 .. 213000 bytes
+  S1 raw table at C=1000    = 74000 .. 135000 bytes
+  SE / Wilson95 at n=200    = 3.54 pp / +-6.86 pp
+  SE / Wilson95 at n=500    = 2.24 pp / +-4.37 pp
+==============================================================================
+EXITCODE=0

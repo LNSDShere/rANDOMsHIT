@@ -1,0 +1,23 @@
+==============================================================================
+PZ-002 INDEPENDENT DATASET CHECKER (8.8(c)) — re-reads emitted files only
+==============================================================================
+  PASS  V1 every manifest file hash matches manifest_index.json  42 files, 0 mismatches
+  PASS  V2 record counts match the manifest index                42 datasets
+  PASS  V3 recomputed canonical key == stored key on every record (key integrity) 0 violations
+  PASS  V4 quota conformance re-derived from emitted records vs the declared targets 0 violations
+  PASS  V5 HARD GATE: split and axis intersections empty on recomputed canonical keys (all six families) 0 violations
+  PASS  V6 effective sample sizes recomputed == manifest index   42 datasets
+  PASS  V7 every target re-verified with independent ground-truth implementations (8.5): arithmetic, mergesort, recurrence re-derivation, membership classifier, rule table, recursive-descent parser 22800 records checked, 0 failures
+  PASS  V8 harness mergesort == language stable sort on 1,000 random cases (8.5 F2 gate) 
+  PASS  V9 F6 ground-truth evaluators agree on ALL 8,310 flat + 200,000 7-token expressions; parenthesized parser agrees with structured evaluation on all 18,000 forms 5-token 0, 7-token 0, paren 0 disagreements
+  INFO  parenthesized targets inside R6: 8580/9,000 per shape (shape-1 count shown)
+  PASS  V10 F6 string membership re-verified: no digit-7 and no a(+|-)b*c form in train/val/test-id; axes match their pools (derived from expression strings, not construction) 0 violations
+  PASS  V11 F1/F5 held-out combinations re-derived FROM THE AXIS FILES and verified absent from train/val/test-id (20 F1 pairs; 12 F5 combos) 0 F1 + 0 F5 violations
+  PASS  V12 F2 multiplicity structure re-verified from raw values (<=2 in-distribution, >=3 on the axis) 
+  PASS  V13 near-duplicate within-split counts recomputed from the emitted files match the archived report (F1/F2/F4) 19 datasets recomputed, 0 mismatches
+  INFO  F3/F5/F6 near-duplicate matrices are archived in pz002_split_intersection_report.json (definitions 8.2)
+
+==============================================================================
+ALL INDEPENDENT CHECKER ASSERTIONS PASSED (13 checks)
+Full report: download/pz002_verifier_report.json
+==============================================================================

@@ -1,0 +1,773 @@
+{
+ "datasets": {
+  "F1|axis_complexity": {
+   "distinct_keys": 198,
+   "file": "f1__axis_complexity.jsonl",
+   "per_stratum": {
+    "chain": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "0b1697da72d1045f1a6a03b8402c2801a39df32b0255334513e7497d7ffb6f84"
+  },
+  "F1|axis_distribution_shift": {
+   "distinct_keys": 20,
+   "file": "f1__axis_distribution_shift.jsonl",
+   "per_stratum": {
+    "*": 66,
+    "+": 67,
+    "-": 67
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "c7988d4511bd5003a42ddef3a0986d1343b20ef7d458450263a8c3cbf9371140"
+  },
+  "F1|axis_unseen_combinations": {
+   "distinct_keys": 55,
+   "file": "f1__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "*": 61,
+    "+": 63,
+    "-": 76
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "0ee596cd9de30048b7113e9c1998536d31eb2da95734104285a46943808970f3"
+  },
+  "F1|axis_unseen_values": {
+   "distinct_keys": 151,
+   "file": "f1__axis_unseen_values.jsonl",
+   "per_stratum": {
+    "*": 66,
+    "+": 67,
+    "-": 67
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "8c699d7309d44f955de34999b968699ed7af7ba8579354d8c35abe6f567b66f0"
+  },
+  "F1|test_id": {
+   "distinct_keys": 36,
+   "file": "f1__test_id.jsonl",
+   "per_stratum": {
+    "*": 166,
+    "+": 167,
+    "-": 167
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "2b01ac38a771c67ade198050ef361b0d2b689290a6357a09df58fbb437c8b057"
+  },
+  "F1|train": {
+   "distinct_keys": 144,
+   "file": "f1__train.jsonl",
+   "per_stratum": {
+    "*": 666,
+    "+": 667,
+    "-": 667
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "788930fbe65a0c5de8a2dfa8ea34080dbb619d3a3034cefecb6cb8e3f1ba0c79"
+  },
+  "F1|val": {
+   "distinct_keys": 36,
+   "file": "f1__val.jsonl",
+   "per_stratum": {
+    "*": 166,
+    "+": 167,
+    "-": 167
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "8b4c8f4097ac229e001eb14186d5c1db179177594e13a27d962d69b52e5d7320"
+  },
+  "F2|axis_unseen_combinations": {
+   "distinct_keys": 200,
+   "file": "f2__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "mult>=3": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "a73eec47fa0e0131984299f6e086f3c71950d4a0ade4e019555d0a15c95d1d54"
+  },
+  "F2|test_id": {
+   "distinct_keys": 500,
+   "file": "f2__test_id.jsonl",
+   "per_stratum": {
+    "F2": 500
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "685094a874d20117d3231f314abfdc91bf7dfb2079433bd935be6f3ffbad756e"
+  },
+  "F2|train": {
+   "distinct_keys": 2000,
+   "file": "f2__train.jsonl",
+   "per_stratum": {
+    "F2": 2000
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "b00cf018e98ccebe3d0b1b27c0a712f52bc6bd24898d34f31b635307b5a75270"
+  },
+  "F2|val": {
+   "distinct_keys": 500,
+   "file": "f2__val.jsonl",
+   "per_stratum": {
+    "F2": 500
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "86cdec8a86de69337de5b40528d80fdb2d8512ae67e7fd04cdb64ab7634542d3"
+  },
+  "F3|axis_complexity": {
+   "distinct_keys": 198,
+   "file": "f3__axis_complexity.jsonl",
+   "per_stratum": {
+    "cubic": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "68514d15257178451597ce336f462f6f79bbe6e3774aacf377ff2570336ab3c7"
+  },
+  "F3|axis_distribution_shift": {
+   "distinct_keys": 198,
+   "file": "f3__axis_distribution_shift.jsonl",
+   "per_stratum": {
+    "G1": 180,
+    "G2": 7,
+    "G3": 7,
+    "G4": 6
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "619f6a2e6d63fe96ba525bffd7759aed6995e28ec9f982fad18f9508fc296b48"
+  },
+  "F3|axis_longer": {
+   "distinct_keys": 151,
+   "file": "f3__axis_longer.jsonl",
+   "per_stratum": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "95b76d8a7f6a924a1d706cd22ccab4d5267a3ddb586d5189c6535febfe81887c"
+  },
+  "F3|axis_unseen_combinations": {
+   "distinct_keys": 105,
+   "file": "f3__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "6d73f9e424f03e476097500f0fccca79bf9235cbc3ea379bbbe6662a89106397"
+  },
+  "F3|axis_unseen_values": {
+   "distinct_keys": 159,
+   "file": "f3__axis_unseen_values.jsonl",
+   "per_stratum": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "e98c962aa575cbedbbf5e8db1f70ea243427d984abbb65b52b9d3c08104eade3"
+  },
+  "F3|test_id": {
+   "distinct_keys": 367,
+   "file": "f3__test_id.jsonl",
+   "per_stratum": {
+    "G1": 125,
+    "G2": 125,
+    "G3": 125,
+    "G4": 125
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "2c185f0c8ed86e0c290e325306326139ec32b8870d0a3e497771cc386ed34a31"
+  },
+  "F3|train": {
+   "distinct_keys": 1419,
+   "file": "f3__train.jsonl",
+   "per_stratum": {
+    "G1": 500,
+    "G2": 500,
+    "G3": 500,
+    "G4": 500
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "c2db1d30a308c4c757982e07da43a4177031ea154fa577d4bf419222cfc3a82d"
+  },
+  "F3|val": {
+   "distinct_keys": 366,
+   "file": "f3__val.jsonl",
+   "per_stratum": {
+    "G1": 125,
+    "G2": 125,
+    "G3": 125,
+    "G4": 125
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "f96b6cddf98058aa59610e3d0f9a875c32ea673ea36896f0e075f1f2f912eada"
+  },
+  "F4|axis_complexity": {
+   "distinct_keys": 158,
+   "file": "f4__axis_complexity.jsonl",
+   "per_stratum": {
+    "none": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "c2cd3d28a1130f83fc3fef243c4afa402c88c90c14f92c02b6febb96d18a0608"
+  },
+  "F4|axis_distribution_shift": {
+   "distinct_keys": 117,
+   "file": "f4__axis_distribution_shift.jsonl",
+   "per_stratum": {
+    "alternating": 20,
+    "arithmetic": 20,
+    "geometric": 120,
+    "none": 20,
+    "periodic": 20
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "421b758e379b8ef6e3cba536ea5f2bffffc341d56c144fe908616c68f958c21f"
+  },
+  "F4|axis_longer": {
+   "distinct_keys": 200,
+   "file": "f4__axis_longer.jsonl",
+   "per_stratum": {
+    "alternating": 50,
+    "arithmetic": 50,
+    "none": 50,
+    "periodic": 50
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "2be1e1c53df57ecfaa005029c837f1b3914e277d4f28ec09155531a628e8cb25"
+  },
+  "F4|axis_unseen_combinations": {
+   "distinct_keys": 164,
+   "file": "f4__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "alternating": 40,
+    "arithmetic": 40,
+    "geometric": 40,
+    "none": 40,
+    "periodic": 40
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "691a1193b2a37de4ddb6ee03a8292857da6ad9efd52af55560e1b3bbdb0e034d"
+  },
+  "F4|axis_unseen_values": {
+   "distinct_keys": 179,
+   "file": "f4__axis_unseen_values.jsonl",
+   "per_stratum": {
+    "alternating": 50,
+    "arithmetic": 50,
+    "geometric": 50,
+    "periodic": 50
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "e48b55064e630c8553761a5ca62014f3ad9f68e3d2651ecf2c721b17cb0c5339"
+  },
+  "F4|test_id": {
+   "distinct_keys": 404,
+   "file": "f4__test_id.jsonl",
+   "per_stratum": {
+    "alternating": 100,
+    "arithmetic": 100,
+    "geometric": 100,
+    "none": 100,
+    "periodic": 100
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "f55cf9c940b533a430f8bb9107670a7987ed6a426cfc9954b5dacd5f9df311d0"
+  },
+  "F4|train": {
+   "distinct_keys": 1630,
+   "file": "f4__train.jsonl",
+   "per_stratum": {
+    "alternating": 400,
+    "arithmetic": 400,
+    "geometric": 400,
+    "none": 400,
+    "periodic": 400
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "ed6731ddc5c5b7cb2bec8d6c87d75bf6a7e2bc7508369f5d86f434cd84c39955"
+  },
+  "F4|val": {
+   "distinct_keys": 405,
+   "file": "f4__val.jsonl",
+   "per_stratum": {
+    "alternating": 100,
+    "arithmetic": 100,
+    "geometric": 100,
+    "none": 100,
+    "periodic": 100
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "ba84b8ef7e3623b4b6caf01f473d7ff958e88f769651d72e4022413446e5c5f7"
+  },
+  "F5|axis_complexity": {
+   "distinct_keys": 158,
+   "file": "f5__axis_complexity.jsonl",
+   "per_stratum": {
+    "chain": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "ecafbf8dca9afde820660d3056f916050398e500edb771ff1f0bc54d88d12b64"
+  },
+  "F5|axis_distribution_shift": {
+   "distinct_keys": 6,
+   "file": "f5__axis_distribution_shift.jsonl",
+   "per_stratum": {
+    "0": 100,
+    "1": 20,
+    "2": 20,
+    "3": 20,
+    "4": 20,
+    "5": 20
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "34906f18e30f60255e87ce9aa53f429d514247772832bd255fa976b5c47a5e94"
+  },
+  "F5|axis_unseen_combinations": {
+   "distinct_keys": 12,
+   "file": "f5__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "0": 37,
+    "1": 40,
+    "2": 25,
+    "3": 36,
+    "4": 33,
+    "5": 29
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "8a16c6faaa1477f3d881c64576792e5ada754a05fec9044c6273a43c3b450bc6"
+  },
+  "F5|axis_unseen_values": {
+   "distinct_keys": 57,
+   "file": "f5__axis_unseen_values.jsonl",
+   "per_stratum": {
+    "0": 34,
+    "1": 34,
+    "2": 33,
+    "3": 33,
+    "4": 33,
+    "5": 33
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "017ced2b5c4d1a2a6822c05b4959826b4d7e90dfb037fdf1983e6679b3f6df88"
+  },
+  "F5|test_id": {
+   "distinct_keys": 6,
+   "file": "f5__test_id.jsonl",
+   "per_stratum": {
+    "0": 84,
+    "1": 84,
+    "2": 84,
+    "3": 83,
+    "4": 83,
+    "5": 82
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "bf0f6d4843264fb3f16d9d6495572d100cffc74f8c6e9c48be70d6c617cd3276"
+  },
+  "F5|train": {
+   "distinct_keys": 24,
+   "file": "f5__train.jsonl",
+   "per_stratum": {
+    "0": 334,
+    "1": 334,
+    "2": 333,
+    "3": 333,
+    "4": 333,
+    "5": 333
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "afccc8919ca9c5551510eea0228c9bb2aa503a683b0ea12356af5c870abac391"
+  },
+  "F5|val": {
+   "distinct_keys": 12,
+   "file": "f5__val.jsonl",
+   "per_stratum": {
+    "0": 84,
+    "1": 84,
+    "2": 84,
+    "3": 83,
+    "4": 83,
+    "5": 82
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "57683d996374c10f6587f279e7064fc385a2ee981f5b1b6836f2262991d5d518"
+  },
+  "F6|axis_complexity": {
+   "distinct_keys": 200,
+   "file": "f6__axis_complexity.jsonl",
+   "per_stratum": {
+    "paren_shape1": 100,
+    "paren_shape2": 100
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "966935f8e172ccbf0a53b0fe93173c9c62b64a2882c8dd7f0b9b384739ca2448"
+  },
+  "F6|axis_distribution_shift": {
+   "distinct_keys": 200,
+   "file": "f6__axis_distribution_shift.jsonl",
+   "per_stratum": {
+    "skewed_reserve": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "f35967851c88df981384df38f467abf9b5f4b09eb429cde0252c0eddce1d1276"
+  },
+  "F6|axis_longer": {
+   "distinct_keys": 199,
+   "file": "f6__axis_longer.jsonl",
+   "per_stratum": {
+    "7token": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "7577b477ce4bb3339e7d905e1b23f2b6e33b9fa088daa8127cb21ea1ab5f6eea"
+  },
+  "F6|axis_unseen_combinations": {
+   "distinct_keys": 188,
+   "file": "f6__axis_unseen_combinations.jsonl",
+   "per_stratum": {
+    "form": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "c337dee36ea5364a4182b31845c0e01a531e80eb0010c0be7dddd7641a6a8bf3"
+  },
+  "F6|axis_unseen_values": {
+   "distinct_keys": 191,
+   "file": "f6__axis_unseen_values.jsonl",
+   "per_stratum": {
+    "contains7": 200
+   },
+   "quota_conformant": true,
+   "records": 200,
+   "sha256": "40d4f5957fe170d327fed310c7b37b9a335ae9fcce7392ce83bc3676bdc546dc"
+  },
+  "F6|test_id": {
+   "distinct_keys": 500,
+   "file": "f6__test_id.jsonl",
+   "per_stratum": {
+    "free": 500
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "6db16887f265f93290745bdb521ea57c97893117f5cba28384d0d62e201705e7"
+  },
+  "F6|train": {
+   "distinct_keys": 2000,
+   "file": "f6__train.jsonl",
+   "per_stratum": {
+    "free": 2000
+   },
+   "quota_conformant": true,
+   "records": 2000,
+   "sha256": "0eeff21cb51ed7fe1aad9bbe1bb94bfe2d2fda57638186abc7c1dbda2e9b9471"
+  },
+  "F6|val": {
+   "distinct_keys": 500,
+   "file": "f6__val.jsonl",
+   "per_stratum": {
+    "free": 500
+   },
+   "quota_conformant": true,
+   "records": 500,
+   "sha256": "481044cdad0bee8eb6d3d4cdf6c55e562b2adafb67bdc52d26621c3a6cc81077"
+  }
+ },
+ "declared_quotas": {
+  "F1": {
+   "axis_complexity": 200,
+   "axis_distribution_shift": {
+    "*": 66,
+    "+": 67,
+    "-": 67
+   },
+   "axis_unseen_combinations": 200,
+   "axis_unseen_values": {
+    "*": 66,
+    "+": 67,
+    "-": 67
+   },
+   "test_id": {
+    "*": 166,
+    "+": 167,
+    "-": 167
+   },
+   "train": {
+    "*": 666,
+    "+": 667,
+    "-": 667
+   },
+   "val": {
+    "*": 166,
+    "+": 167,
+    "-": 167
+   }
+  },
+  "F2": {
+   "axis_unseen_combinations": 200,
+   "test_id": 500,
+   "train": 2000,
+   "val": 500
+  },
+  "F3": {
+   "axis_complexity": 200,
+   "axis_distribution_shift": {
+    "G1": 180,
+    "G2": 7,
+    "G3": 7,
+    "G4": 6
+   },
+   "axis_longer": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "axis_unseen_combinations": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "axis_unseen_values": {
+    "G1": 50,
+    "G2": 50,
+    "G3": 50,
+    "G4": 50
+   },
+   "test_id": {
+    "G1": 125,
+    "G2": 125,
+    "G3": 125,
+    "G4": 125
+   },
+   "train": {
+    "G1": 500,
+    "G2": 500,
+    "G3": 500,
+    "G4": 500
+   },
+   "val": {
+    "G1": 125,
+    "G2": 125,
+    "G3": 125,
+    "G4": 125
+   }
+  },
+  "F4": {
+   "axis_complexity": 200,
+   "axis_distribution_shift": {
+    "SEED_CLASS": 120,
+    "alternating": 20,
+    "arithmetic": 20,
+    "geometric": 20,
+    "none": 20,
+    "periodic": 20
+   },
+   "axis_longer": {
+    "alternating": 50,
+    "arithmetic": 50,
+    "none": 50,
+    "periodic": 50
+   },
+   "axis_unseen_combinations": {
+    "alternating": 40,
+    "arithmetic": 40,
+    "geometric": 40,
+    "none": 40,
+    "periodic": 40
+   },
+   "axis_unseen_values": {
+    "alternating": 50,
+    "arithmetic": 50,
+    "geometric": 50,
+    "periodic": 50
+   },
+   "test_id": {
+    "alternating": 100,
+    "arithmetic": 100,
+    "geometric": 100,
+    "none": 100,
+    "periodic": 100
+   },
+   "train": {
+    "alternating": 400,
+    "arithmetic": 400,
+    "geometric": 400,
+    "none": 400,
+    "periodic": 400
+   },
+   "val": {
+    "alternating": 100,
+    "arithmetic": 100,
+    "geometric": 100,
+    "none": 100,
+    "periodic": 100
+   }
+  },
+  "F5": {
+   "axis_complexity": 200,
+   "axis_distribution_shift": "100*seeded_rule + 20*others",
+   "axis_unseen_combinations": 200,
+   "axis_unseen_values": {
+    "0": 34,
+    "1": 34,
+    "2": 33,
+    "3": 33,
+    "4": 33,
+    "5": 33
+   },
+   "test_id": {
+    "0": 84,
+    "1": 84,
+    "2": 84,
+    "3": 83,
+    "4": 83,
+    "5": 82
+   },
+   "train": {
+    "0": 334,
+    "1": 334,
+    "2": 333,
+    "3": 333,
+    "4": 333,
+    "5": 333
+   },
+   "val": {
+    "0": 84,
+    "1": 84,
+    "2": 84,
+    "3": 83,
+    "4": 83,
+    "5": 82
+   }
+  },
+  "F6": {
+   "axis_complexity": 200,
+   "axis_distribution_shift": 200,
+   "axis_longer": 200,
+   "axis_unseen_combinations": 200,
+   "axis_unseen_values": 200,
+   "test_id": 500,
+   "train": 2000,
+   "val": 500
+  }
+ },
+ "generation": {
+  "notes": {
+   "f1_partition_repair_attempts": 1,
+   "f4_shift_seed_class": "geometric",
+   "f5_shift_seed_rule": 0,
+   "f6_7token": 200000,
+   "f6_free_pool": 4626,
+   "f6_paren": 18000,
+   "f6_pools": {
+    "contains7": 2226,
+    "form": 2000,
+    "free": 4626,
+    "uni5": 8310
+   }
+  },
+  "redraws": {
+   "F2|axis_unseen_combinations": 0,
+   "F2|test_id": 0,
+   "F2|train": 0,
+   "F2|val": 0,
+   "F3|test_id|G1": 0,
+   "F3|test_id|G3": 0,
+   "F3|test_id|G4": 108,
+   "F3|train|G1": 0,
+   "F3|train|G3": 0,
+   "F3|train|G4": 0,
+   "F3|val|G1": 0,
+   "F3|val|G3": 0,
+   "F3|val|G4": 80,
+   "F4|axis_distribution_shift|alternating": 0,
+   "F4|axis_distribution_shift|arithmetic": 0,
+   "F4|axis_distribution_shift|geometric": 0,
+   "F4|axis_distribution_shift|none": 0,
+   "F4|axis_distribution_shift|periodic": 0,
+   "F4|axis_longer|alternating": 0,
+   "F4|axis_longer|arithmetic": 0,
+   "F4|axis_longer|none": 0,
+   "F4|axis_longer|periodic": 0,
+   "F4|axis_unseen_combinations|none": 0,
+   "F4|axis_unseen_combinations|periodic": 0,
+   "F4|axis_unseen_values|periodic": 0,
+   "F4|test_id|alternating": 0,
+   "F4|test_id|arithmetic": 0,
+   "F4|test_id|none": 0,
+   "F4|test_id|periodic": 0,
+   "F4|train|alternating": 0,
+   "F4|train|arithmetic": 0,
+   "F4|train|none": 0,
+   "F4|train|periodic": 0,
+   "F4|val|alternating": 0,
+   "F4|val|arithmetic": 1,
+   "F4|val|none": 0,
+   "F4|val|periodic": 0
+  },
+  "rejects": {
+   "F2": {
+    "axis_rejects": 35540,
+    "train_rejects": 22
+   },
+   "F4|axis_complexity": 0
+  }
+ },
+ "run": {
+  "python": "3.12.16",
+  "record_schema": {
+   "fields": [
+    "family",
+    "split",
+    "stratum",
+    "key",
+    "inputs",
+    "target",
+    "meta"
+   ]
+  },
+  "scope": "design validation only; no experiments, no results",
+  "script": "scripts/pz002_design_assertions.py",
+  "seed_root": 101
+ }
+}

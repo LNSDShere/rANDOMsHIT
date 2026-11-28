@@ -1,0 +1,409 @@
+{
+ "families": {
+  "F1": {
+   "axis_vs_indist": {
+    "axis_complexity": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_distribution_shift": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_values": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {},
+   "distinct_test_id": 36,
+   "distinct_train": 144,
+   "distinct_val": 36,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_complexity": 2,
+    "axis_distribution_shift": 180,
+    "axis_unseen_combinations": 145,
+    "axis_unseen_values": 49,
+    "test_id": 464,
+    "train": 1856,
+    "val": 464
+   }
+  },
+  "F2": {
+   "axis_vs_indist": {
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {},
+   "distinct_test_id": 500,
+   "distinct_train": 2000,
+   "distinct_val": 500,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_unseen_combinations": 0,
+    "test_id": 0,
+    "train": 0,
+    "val": 0
+   }
+  },
+  "F3": {
+   "axis_vs_indist": {
+    "axis_complexity": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_distribution_shift": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_longer": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_values": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {
+    "axis_distribution_shift_vs_axis_unseen_values": 5
+   },
+   "distinct_test_id": 367,
+   "distinct_train": 1419,
+   "distinct_val": 366,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_complexity": 2,
+    "axis_distribution_shift": 2,
+    "axis_longer": 49,
+    "axis_unseen_combinations": 95,
+    "axis_unseen_values": 41,
+    "test_id": 133,
+    "train": 581,
+    "val": 134
+   }
+  },
+  "F4": {
+   "axis_vs_indist": {
+    "axis_complexity": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_distribution_shift": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_longer": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_values": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {
+    "axis_distribution_shift_vs_axis_unseen_values": 29
+   },
+   "distinct_test_id": 404,
+   "distinct_train": 1630,
+   "distinct_val": 405,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_complexity": 42,
+    "axis_distribution_shift": 83,
+    "axis_longer": 0,
+    "axis_unseen_combinations": 36,
+    "axis_unseen_values": 21,
+    "test_id": 96,
+    "train": 370,
+    "val": 95
+   }
+  },
+  "F5": {
+   "axis_vs_indist": {
+    "axis_complexity": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_distribution_shift": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_values": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {},
+   "distinct_test_id": 6,
+   "distinct_train": 24,
+   "distinct_val": 12,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_complexity": 42,
+    "axis_distribution_shift": 194,
+    "axis_unseen_combinations": 188,
+    "axis_unseen_values": 143,
+    "test_id": 494,
+    "train": 1976,
+    "val": 488
+   }
+  },
+  "F6": {
+   "axis_vs_indist": {
+    "axis_complexity": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_distribution_shift": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_longer": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_combinations": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    },
+    "axis_unseen_values": {
+     "test_id": 0,
+     "train": 0,
+     "val": 0
+    }
+   },
+   "cross_axis_overlaps": {
+    "axis_unseen_combinations_vs_axis_unseen_values": 2
+   },
+   "distinct_test_id": 500,
+   "distinct_train": 2000,
+   "distinct_val": 500,
+   "quota_conformant": true,
+   "records_test_id": 500,
+   "records_train": 2000,
+   "records_val": 500,
+   "split_intersections": {
+    "train_vs_test_id": 0,
+    "train_vs_val": 0,
+    "val_vs_test_id": 0
+   },
+   "within_split_duplicates": {
+    "axis_complexity": 0,
+    "axis_distribution_shift": 0,
+    "axis_longer": 1,
+    "axis_unseen_combinations": 12,
+    "axis_unseen_values": 9,
+    "test_id": 0,
+    "train": 0,
+    "val": 0
+   }
+  }
+ },
+ "near_duplicates": {
+  "F1": {
+   "axis_complexity": 0,
+   "axis_distribution_shift": 145,
+   "axis_unseen_combinations": 412,
+   "axis_unseen_values": 0,
+   "cross_split_directed": {
+    "axis_distribution_shift->axis_unseen_combinations": 1030,
+    "axis_distribution_shift->test_id": 2723,
+    "axis_distribution_shift->train": 8074,
+    "axis_distribution_shift->val": 2178,
+    "axis_unseen_combinations->axis_distribution_shift": 1030,
+    "axis_unseen_combinations->test_id": 2260,
+    "axis_unseen_combinations->train": 9147,
+    "axis_unseen_combinations->val": 2231,
+    "axis_unseen_values->train": 18,
+    "test_id->axis_distribution_shift": 2723,
+    "test_id->axis_unseen_combinations": 2260,
+    "test_id->train": 25234,
+    "test_id->val": 6023,
+    "train->axis_distribution_shift": 8074,
+    "train->axis_unseen_combinations": 9147,
+    "train->test_id": 25234,
+    "train->val": 22053,
+    "val->axis_distribution_shift": 2178,
+    "val->axis_unseen_combinations": 2231,
+    "val->test_id": 6023,
+    "val->train": 22053
+   },
+   "test_id": 2942,
+   "train": 44807,
+   "val": 2783
+  },
+  "F2": {
+   "axis_unseen_combinations": {
+    "l1_le_2": 0,
+    "same_multiset_diff_key": 0
+   },
+   "test_id": {
+    "l1_le_2": 0,
+    "same_multiset_diff_key": 0
+   },
+   "train": {
+    "l1_le_2": 0,
+    "same_multiset_diff_key": 0
+   },
+   "val": {
+    "l1_le_2": 0,
+    "same_multiset_diff_key": 0
+   }
+  },
+  "F3": {
+   "axis_complexity": 2,
+   "axis_distribution_shift": 2,
+   "axis_longer": 605,
+   "axis_unseen_combinations": 1027,
+   "axis_unseen_values": 115,
+   "cross_split_directed": {},
+   "test_id": 1970,
+   "train": 6598,
+   "val": 1963
+  },
+  "F4": {
+   "axis_complexity": 0,
+   "axis_distribution_shift": 0,
+   "axis_longer": 0,
+   "axis_unseen_combinations": 0,
+   "axis_unseen_values": 0,
+   "cross_split_directed": {},
+   "test_id": 0,
+   "train": 0,
+   "val": 0
+  },
+  "F5": {
+   "axis_complexity": 0,
+   "axis_distribution_shift": 0,
+   "axis_unseen_combinations": 1144,
+   "axis_unseen_values": 0,
+   "cross_split_directed": {
+    "axis_distribution_shift->axis_unseen_combinations": 500,
+    "axis_distribution_shift->test_id": 1680,
+    "axis_distribution_shift->train": 19420,
+    "axis_distribution_shift->val": 3360,
+    "axis_unseen_combinations->axis_distribution_shift": 500,
+    "axis_unseen_combinations->train": 10923,
+    "axis_unseen_combinations->val": 3649,
+    "axis_unseen_values->test_id": 503,
+    "axis_unseen_values->train": 646,
+    "axis_unseen_values->val": 215,
+    "test_id->axis_distribution_shift": 1680,
+    "test_id->train": 50399,
+    "test_id->val": 3444,
+    "train->axis_distribution_shift": 19420,
+    "train->axis_unseen_combinations": 10923,
+    "train->test_id": 50399,
+    "train->val": 29407,
+    "val->axis_distribution_shift": 3360,
+    "val->axis_unseen_combinations": 3649,
+    "val->test_id": 3444,
+    "val->train": 29407
+   },
+   "test_id": 0,
+   "train": 57157,
+   "val": 1716
+  },
+  "F6": {
+   "axis_complexity": 32,
+   "axis_distribution_shift": 95,
+   "axis_longer": 4,
+   "axis_unseen_combinations": 280,
+   "axis_unseen_values": 164,
+   "test_id": 630,
+   "train": 10146,
+   "val": 647
+  }
+ },
+ "scope": "split-intersection report derived from the emitted records (design validation, not results)",
+ "verifier": {
+  "checks": 13,
+  "f6_full_universe_crosscheck": true,
+  "failures": [],
+  "records_verified": 22800
+ }
+}

@@ -1,0 +1,32 @@
+PZ-002 design-audit run — clean environment (audit round 3)
+runner      : scripts/run_pz002_audit.sh
+date -u     : 2026-11-28T12:59:25Z  (wall-clock; stdout is kept timestamp-free)
+host kernel : Linux 5.10.134-013.15.kangaroo.al8.x86_64 x86_64 GNU/Linux
+host cpu    : x86_64, 2 cores
+python path : /home/z/.venv/bin/python3
+python -VV  : Python 3.12.16 (main, Nov 11 2026, 00:15:59) [Clang 23.1.3 ]
+clean cmd   : env -i PATH=/home/z/.venv/bin:/usr/bin:/bin HOME=/home/z/my-project "/home/z/.venv/bin/python3" -I <script>
+locale      : LANG=;LANGUAGE=;LC_ALL=;
+
+--- RUN 1 of 2 (design assertions, clean env) ---
+exit code   : 0
+stdout sha  : e3b882ae0c4862919cdc3f759279c125199d50ec654c0ec8ca4cc87cee341d25
+manifests sha (aggregate) : 798c12e87b1506e5d1542b0cf829b371cd5a7a6d55db37ecf636a7149709ff6d
+
+--- RUN 2 of 2 (byte-identical rerun check) ---
+exit code   : 0
+stdout byte-identical: YES
+manifests sha (aggregate) : 798c12e87b1506e5d1542b0cf829b371cd5a7a6d55db37ecf636a7149709ff6d
+manifests identical after rerun: YES
+stderr run1 bytes: 0  stderr run2 bytes: 0
+
+--- INDEPENDENT CHECKER (8.8(c), clean env) ---
+exit code   : 0
+stdout sha  : 5ce1f25dd9f2fb6b0dc4000f846a2ca078729013c092e9cc67e3b83efc024540
+
+--- SUMMARY ---
+assertions run1: 70 PASS, 0 FAIL, exit 0
+assertions run2: 70 PASS, 0 FAIL, exit 0
+checker        : 13 PASS, 0 FAIL, exit 0
+records        : 22800 across 42 dataset files
+STOP: design-audit boundary reached. No training/scoring/experiments.

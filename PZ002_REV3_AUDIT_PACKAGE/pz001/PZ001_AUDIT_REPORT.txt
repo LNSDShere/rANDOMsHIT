@@ -1,0 +1,574 @@
+PZ-001 INDEPENDENT AUDIT — CONSOLIDATED REPORT
+================================================
+
+Auditor: PROJECT ZERO execution agent, independent verification pass.
+Date: 2026-11-28.
+Method: every important claim of the original PZ-001 stage-1 report was
+recomputed from the actual files under download/project_zero/ (source,
+datasets, manifest, artifacts, results) by a scripted audit
+(scripts/audit_pz001.py, scripts/replicate_pz001.py), plus a new five-seed
+replication run. New audit outputs live under download/project_zero_audit/.
+The original PZ-001 experiment was NOT modified; its files are byte-preserved.
+No result in this report is estimated where it could be measured; energy is
+not measured anywhere (no power meter exists in this environment).
+
+=======================================================================
+PART 1 OF 4 (sections 1-4)
+=======================================================================
+
+1. PROJECT FILE INVENTORY
+------------------------
+Verified by re-listing and re-measuring every file. Totals recomputed.
+
+Configuration, code (all under download/project_zero/):
+  configs/exp001.json                 780 B    root seed 20261128; 3 systems;
+                                               6 families; 7 splits; timing
+                                               (3 repeats, 1 warmup); selection
+                                               (20 val examples, Occam)
+  scripts/run_exp001.py             1,039 B    entry point
+  pz/config.py              633 B / 20 LOC    SHA-256 seed derivation
+  pz/runner.py            8,987 B / 187 LOC    orchestration, CSV/JSON output
+  pz/metrics.py           4,750 B / 136 LOC    timing/RAM/ops/storage/power probe
+  pz/systems/base.py        675 B / 25 LOC     system interface
+  pz/systems/lookup.py    1,400 B / 39 LOC     system 1: memorization
+  pz/systems/symbolic.py  5,581 B / 173 LOC    system 2: authored rule base
+  pz/systems/procedures.py 9,924 B / 278 LOC   system 3: library + selection
+  pz/tasks/arithmetic.py  3,689 B / 99 LOC     spec, generator, kernels
+  pz/tasks/sorting.py     3,205 B / 98 LOC     spec, generator, kernels
+  pz/tasks/sequences.py   6,533 B / 201 LOC    spec, generator, kernels
+  pz/tasks/patterns.py    6,433 B / 175 LOC    spec, generator, predicates
+  pz/tasks/rules.py       4,767 B / 120 LOC    spec, generator, registry
+  pz/tasks/parsing.py     6,589 B / 210 LOC    spec, generator, parser
+  pz/tasks/generate.py    3,594 B / 100 LOC    dataset gen + leakage guard
+  pz/tasks/selftest.py    3,191 B / 70 LOC     kernel unit self-tests
+  README.md               7,714 B              reproduction + design notes
+
+Datasets (data/): 684,166 B total, recomputed and matching the manifest:
+  arithmetic.json 88,120 B; sorting.json 219,247 B; sequences.json 113,300 B;
+  patterns.json 101,478 B; rules.json 107,532 B; parsing.json 54,489 B;
+  manifest.json 4,262 B (per-split seeds, counts, collision report).
+
+Artifacts (artifacts/, 18 files): lookup tables 3,573-11,301 B/family;
+  symbolic rule manifests 86-169 B; procedure selection records 388-575 B.
+  All 18 byte sizes match training.csv exactly.
+
+Results (results/): results.json 68,046 B; summary.csv 9,616 B (126 data
+  rows = 3 systems x 6 families x 7 splits); training.csv 2,256 B (18 rows);
+  run.log 3,429 B; experiment_report.md 11,916 B (the original report,
+  preserved unmodified).
+
+Audit additions (download/project_zero_audit/):
+  audit_integrity.json        all Part-A findings, machine-readable
+  accuracy_recheck.csv        126 recomputed result cells
+  replication/seed_<root>/    5 per-seed replication records
+                              (results.json + artifacts, roots 20261128,
+                              314159, 271828, 161803, 577215)
+  replication/multi_seed_summary.json, multi_seed_accuracy.csv
+
+Audit scripts (scripts/, outside the deliverable tree):
+  audit_pz001.py, replicate_pz001.py
+
+Execution status of this audit: COMPLETED. All checks below were actually
+run on this machine today; none are plans.
+
+2. SOURCE-CODE AUDIT FINDINGS
+-----------------------------
+2.1 Verified correct (evidence-backed):
+  a. Determinism: all 42 per-family/split seeds in data/manifest.json are
+     exactly re-derived from root seed 20261128 via SHA-256 (pz/config.py).
+  b. Leakage guard (pz/tasks/generate.py:check_leakage): removes every eval
+     item whose canonical input key equals a training input key. Post-guard
+     residual collisions: 0 (verified directly against the saved datasets,
+     all 6 families x 6 eval splits).
+  c. Scoring (pz/metrics.py:eval_split): abstention (None) scores incorrect;
+     accuracy denominator is the post-guard n; abstain_rate reported
+     separately; io_bytes counts only materialized outputs. Consistent
+     throughout. Re-running all three systems on the saved datasets
+     reproduced all 126 summary.csv cells exactly (accuracy, abstain_rate,
+     ops_per_query, io_bytes_per_query) - i.e. results.json/summary.csv are
+     faithful to code+data, not hand-entered.
+  d. Self-tests (pz/tasks/selftest.py) run before dataset generation and
+     abort on failure; the kernel suite covers the shared primitives.
+  e. Measurement hygiene: inference timing is median of 3 passes after 1
+     warmup, separate from the scoring pass; allocation peak and CPU time
+     are measured on separate passes; metric definitions are mirrored into
+     results.json meta.measurement_notes; energy is explicitly not measured
+     (probe result re-verified in results.json).
+
+2.2 Issues found (numbered; severity in brackets):
+  I1 [major, interpretation] The symbolic artifact contains only rule NAMES
+     (86-169 B). The deployable knowledge is code: symbolic.py (5,581 B /
+     173 LOC) plus the six task-kernel modules (31,216 B / 903 LOC) it
+     dispatches to. artifact_bytes is learned state, not system size. The
+     original report's headline storage comparisons used artifact bytes
+     (see section 7 for the corrected comparison).
+  I2 [moderate, measurement] metrics.train_phase starts tracemalloc BEFORE
+     the wall/CPU timers, so reported training times include tracemalloc
+     instrumentation overhead (roughly proportional to allocation count).
+     It is uniform across systems and does not change any ranking at this
+     scale (training is 0-3.5 ms), but absolute train_seconds are inflated.
+  I3 [moderate, ground truth] For the rules family, ground truth is computed
+     by pz/tasks/rules.py:apply_rule - the same function the symbolic system
+     executes. For patterns, ground truth is computed by the oracle over the
+     same predicates the symbolic system uses. For parsing, ground truth
+     (eval_ast on the source tree) is independent of the parser, but the
+     generation-time round-trip check uses the shared reference parser, so
+     strings that the reference parser cannot handle cannot exist in any
+     split. Arithmetic and sorting ground truths are fully independent
+     (native arithmetic; sorted()). CONSEQUENCE: the original report's
+     symbolic 1.000 on rules/patterns was spec-conformance evidence, not
+     independent evidence. MITIGATION FOUND BY THIS AUDIT: audit-local
+     independent reimplementations (written for this audit, not imported
+     from the benchmark) reproduce 100% of the stored outputs - 0 mismatches
+     in 5,382 items across all six families and all splits. So the data is
+     sound; the original claim structure was just weaker than it looked.
+  I4 [moderate, leakage scope] The guard is exact-key, eval-vs-train only.
+     Consequences quantified in section 4: commuted-arithmetic near-
+     duplicates in test (4 items), one test/gen overlap item (patterns),
+     and within-split duplicates (worst: sequences gen_distribution_shift
+     has 58 unique inputs behind 100 items).
+  I5 [minor, reporting] The original report quotes timing numbers from an
+     earlier run; the saved results are from a later run. Deterministic
+     fields match exactly; timing deltas are <= 4%: e.g. symbolic sorting
+     gen_complexity 53.77 us/q (report) vs 55.71 (saved CSV), gen_longer
+     13.02 vs 13.35, lookup arithmetic test 2.64 vs 2.70, procedures
+     arithmetic test 1.69 vs 1.60. README's "lookup 1.2-2.6 us/query" is
+     actually 1.19-2.70 in the saved CSV. Saved files are authoritative.
+  I6 [minor, disclosed] Operation counters are system-specific (lookup
+     counts JSON+hash+dict; symbolic counts rule attempts/digit ops/...).
+     Not comparable across systems; comparable within a system across
+     splits. Disclosed in README and results.json; confirmed by code read.
+  I7 [minor] eval_split calls infer() 7 times per item across its passes
+     (scoring + warmup + 3 timed + CPU + memory). Harmless for the
+     stateless stage-1 systems, but any stage-2 system that adapts at
+     inference would be measured inconsistently; PZ-002 design forbids
+     inference-time side effects (see section 11).
+
+3. DATASET AND SPLIT INTEGRITY FINDINGS
+---------------------------------------
+3.1 Counts and seeds: manifest counts match dataset files for all 42
+  family/split cells. Dataset bytes recomputed: 684,166 B, equal to the
+  manifest. All 42 per-split seeds re-derived exactly.
+3.2 Train/eval disjointness: ZERO exact-key collisions remain after the
+  guard across all 6 families x 6 eval splits. Generation-time removals
+  recomputed from the manifest: 18 total (arithmetic test 5, sequences
+  test 3, patterns test 4, rules test 6) - matches the original report.
+3.3 Eval-vs-eval overlap: exactly 1 item shared between patterns test and
+  patterns gen_unseen_combinations. No scoring effect (splits are evaluated
+  independently), but the eval splits are not perfectly mutually exclusive.
+3.4 Intended distribution shifts - all verified numerically against the
+  actual data (26 structural checks, all pass):
+  - arithmetic: train/test "+", operands [0,99]; unseen_values [100,999];
+    combinations a in [0,9] x b in [500,999]; longer [1000,99999];
+    complexity = 3 addends; shift = "-" with b <= a (100/100 items).
+  - sorting: lengths 3-6 / 12-20 / 25-40; values [0,99] / [100,999] /
+    [0,1e6]; combinations split is duplicate-heavy; shift values in
+    [-99,99]. NUANCE: the shift is distribution-level - 91% of shift items
+    contain at least one negative, not 100% (a per-item reading of the
+    spec would overstate it).
+  - sequences: given-term counts 4/4/4/8/6/5 per split as specified;
+    independent pattern detection confirms train = 50 arith + 50 geo +
+    50 alt + 50 quad; combinations = 50 arith + 50 alt with negative
+    steps; complexity = 100 quadratic; shift = 100 Fibonacci-style.
+  - patterns: train labels are exactly the 6 base labels; complexity
+    split is exactly {constant, balanced, ascending, palindrome}; shift
+    split is 100% alternating_parity.
+  - rules: train = {digit_sum, reverse, caesar}; complexity = caesar with
+    shift in {5..9} (verified set-equality); shift = {vowel_count,
+    max_digit}.
+  - parsing: no "-" in train/test; "-" present in the shift split;
+    multi-digit literals in unseen_values; whitespace in combinations.
+3.5 Independent ground-truth re-verification (audit-local implementations
+  of all six task families, including balanced/alternating_parity, caesar
+  wrap, borrowing subtraction, an expression evaluator that shares no code
+  with the benchmark parser): 0 mismatches in 5,382 (input, output) pairs
+  across all families and splits (arithmetic 895, sorting 900, sequences
+  897, patterns 896, rules 894, parsing 900). This closes the I3 gap for
+  rules/patterns: the stored ground truth is now independently confirmed.
+3.6 Ground-truth independence verdict per family (as shipped in PZ-001):
+    arithmetic  independent (native int arithmetic)
+    sorting     independent (Python sorted())
+    sequences   independent (next term of the constructed sequence)
+    rules       SHARED with symbolic (apply_rule) - now audit-verified
+    patterns    SHARED with symbolic (oracle predicates) - audit-verified
+    parsing     independent evaluator (eval_ast); shared tokenizer/parser
+                used only for generation-time round-trip checking
+
+4. COLLISION ANALYSIS
+---------------------
+4.1 Exact-key collisions vs train (generation-time, removed): 18 total;
+    per-family/split counts in data/manifest.json, recomputed and correct.
+4.2 Residual train-vs-eval exact-key collisions: 0 (all 36 eval cells).
+4.3 Near-duplicates the exact-key guard does not catch:
+    - arithmetic: 4 of 195 test items (2.1%) are commuted copies of a
+      training pair ({"a":x,"b":y} in train, {"a":y,"b":x} in test).
+      Addition is commutative, so the (input, output) knowledge exists in
+      train under a different key. NO effect on the exact-match lookup
+      system (it abstains), but a semantics-aware memorizer would leak
+      here. All gen splits: 0.
+    - sorting: 0 same-multiset matches vs train in every eval split.
+    - parsing: 0 whitespace-variant matches vs train (whitespace variants
+      exist only in the combinations split; none coincide with a train
+      string up to whitespace).
+    - sequences: 1 gen_longer item whose first 4 terms coincide with a
+      train item's 4-term input (the full 8-term key differs; no lookup
+      leak).
+4.4 Within-split duplicate inputs (same canonical key appearing multiple
+    times in one split): arithmetic train 4, sequences train 1, patterns
+    train 1, rules train 4; sequences test 3, rules test 2; arithmetic
+    combinations 3, patterns combinations 1, rules shift 1; and sequences
+    gen_distribution_shift 27 duplicated keys - that split's 100 items
+    contain only 58 unique inputs (42 surplus items). All duplicate keys
+    map to consistent outputs (0 conflicts), so scoring is fair, but the
+    EFFECTIVE sample size on sequences shift is 58, and significance on
+    that split is inflated if duplicates are treated as independent.
+4.5 Multi-seed collision counts (replication, section 5): total removed
+    per seed root = 18, 23, 12, 14, 20 (mean 17.4; range 12-23). All were
+    removed by the guard in every seed; no residual leakage in any seed.
+4.6 Verdict: train/test disjointness holds exactly; the guard is sound
+    for exact-match memorization; the near-duplicate and duplicate-input
+    findings matter for (a) stage-2 systems whose keys are normalized
+    (design implication: declare key normalization) and (b) precision of
+    per-split claims (report unique-input counts alongside n).
+
+=======================================================================
+PART 2 OF 4 (sections 5-6)
+=======================================================================
+
+5. FIVE-SEED REPLICATION RESULTS
+--------------------------------
+5.1 Setup. The existing pipeline (generators, systems, selection policy,
+  metrics) was re-run UNCHANGED with 5 independent root seeds:
+  20261128 (the original), 314159, 271828, 161803, 577215. Per-seed records
+  (results.json + artifacts) are preserved separately under
+  download/project_zero_audit/replication/seed_<root>/. The original
+  PZ-001 results were not touched.
+5.2 Determinism check. At root seed 20261128 the replication reproduced
+  the original saved results EXACTLY: 126/126 accuracy cells identical,
+  0 diffs. The "re-running produces identical accuracies / op counts /
+  abstention rates; only timing varies" claim of the README is confirmed.
+5.3 Mean accuracy +/- sample standard deviation (n = 5 seed roots):
+
+  system      train          test           mean over 5 gen axes
+  lookup      1.000 +/- 0.000  0.000 +/- 0.000  0.000 +/- 0.000
+  symbolic    1.000 +/- 0.000  1.000 +/- 0.000  0.9333 +/- 0.0000
+  procedures  1.000 +/- 0.000  1.000 +/- 0.000  0.8025 +/- 0.0012
+                                                (range 0.801-0.804)
+
+5.4 Per-generalization-axis results (mean +/- std over 5 seeds):
+
+  axis                       lookup    symbolic      procedures
+  gen_unseen_values          0.000     1.000 +/- 0   1.000 +/- 0
+  gen_unseen_combinations    0.000     1.000 +/- 0   1.000 +/- 0
+  gen_longer                 0.000     1.000 +/- 0   1.000 +/- 0
+  gen_complexity             0.000     1.000 +/- 0   0.791 +/- 0.001
+  gen_distribution_shift     0.000     0.667 +/- 0   0.221 +/- 0.006
+
+  (symbolic shift 0.667 = 4 of 6 families pass; sequences Fibonacci and
+  patterns alternating_parity abstain by design, on every seed.)
+
+5.5 Per-family cells with ANY cross-seed variation: only 2 of 126 cells.
+    procedures/patterns/gen_complexity: 0.750, 0.750, 0.750, 0.750, 0.742
+      (mean 0.7485 +/- 0.0035)
+    procedures/parsing/gen_distribution_shift: 0.31, 0.33, 0.36, 0.36, 0.28
+      (mean 0.3280 +/- 0.0342)
+    All 124 other cells are bit-identical across seeds, including every
+    lookup and symbolic cell. Procedure selection did not flip on any
+    family in any seed (same candidate selected 5/5 times everywhere).
+5.6 Dataset collision counts per seed root (train-collisions removed):
+    20261128: 18; 314159: 23; 271828: 12; 161803: 14; 577215: 20.
+    Mean 17.4, range 12-23. All removed by the guard; 0 residual leakage
+    in any seed.
+5.7 Timing variation across seeds (mean over 6 families, test split):
+    wall total per run 0.827-0.846 s (CV ~1%)
+    lookup       2.33-2.36 us/query
+    symbolic     4.19-4.23 us/query
+    procedures   3.28-3.38 us/query
+    Training time (lookup mean) 2.82-2.92 ms. All CVs <= 2%.
+5.8 Artifact sizes across seeds: lookup tables 3,573-11,398 B (vary 1-2%
+    with key lengths); symbolic constant (86-169 B; manifest only);
+    procedures 388-577 B.
+5.9 Interpretation. The stage-1 conclusions are stable under seed
+    resampling. Variance is exactly zero for the closed-form systems
+    (lookup, symbolic) and near-zero for procedures (deterministic
+    selection; only split-composition randomness moves two OOD cells).
+    The original single-seed report did not overstate any mean; if
+    anything its procedures parsing-shift 0.310 was at the low edge of
+    the replicated range (0.28-0.36).
+
+6. RECALCULATED ACCURACY AND RESOURCE METRICS
+---------------------------------------------
+6.1 Accuracy (recomputed by re-running all three systems on the saved
+    datasets; matches saved summary.csv 126/126 and matches the original
+    report's headline numbers):
+    lookup    train 1.000 | test 0.000 | all 30 gen cells 0.000
+              (abstain_rate 1.000 on every eval split)
+    symbolic  train 1.000 | test 1.000 | gen 0.933 (28/30 cells at 1.000)
+    procedures train 1.000 | test 1.000 | gen 0.802
+    Per-family procedures OOD failures (recomputed, match the report):
+      arithmetic complexity 0.000, arithmetic shift 0.000,
+      patterns complexity 0.750, patterns shift 0.000,
+      rules shift 0.000, parsing shift 0.310, sequences shift 0.000.
+6.2 Resources (test split, saved CSV; verified against re-run):
+    lookup:      1.19-2.70 us/query, 3 ops/query, abstains everywhere
+    symbolic:    2.19-5.92 us/query (test), 0 training examples
+    procedures:  1.60-5.34 us/query (test), 20-example selection
+    Training: lookup 0.6-3.5 ms; symbolic 0; procedures 0.2-1.1 ms.
+6.3 Storage (learned state per family; all 18 artifact sizes re-measured
+    against the files):
+    lookup      3,573-11,301 B
+    symbolic       86-169 B  (rule-name manifest; see section 7)
+    procedures    388-575 B  (selection record)
+    Learned-state ratios lookup:symbolic 33.9-83.1x (mean ~60x);
+    lookup:procedures 9.1-28.3x.
+6.4 Lookup storage growth (audit-added measurement, 25/50/100/200 train
+    examples per family): growth is linear; marginal cost 17.9 B/example
+    (parsing) to 56.6 B/example (rules): parsing 17.9, patterns 28.7,
+    sorting 31.9, sequences 35.7, arithmetic 37.4, rules 56.6.
+    This quantitatively supports H1's "storage grows with the number of
+    training examples".
+6.5 Energy: NOT measured. The power probe (re-verified in results.json)
+    found no readable RAPL counter or power meter. No energy number
+    appears anywhere in the project and none is estimated - correct
+    behavior per project rules. CPU time (0.0002-0.0055 s per pass) is
+    recorded and explicitly labeled non-energy.
+
+=======================================================================
+PART 3 OF 4 (sections 7-9)
+=======================================================================
+
+7. STORAGE COMPARISON: LEARNED STATE VS COMPLETE DEPLOYMENT
+-----------------------------------------------------------
+7.1 The original claim: "The state asymmetry is 40-70x (lookup vs
+    symbolic)". Recomputed per family from the artifact files:
+
+    family      lookup  symbolic  procedures | learned-state ratio
+                (B)     (B)       (B)        | lookup/symbolic
+    arithmetic  7,502   102       465        | 73.5x
+    sorting     6,389   86        388        | 74.3x
+    sequences   7,103   123       483        | 57.7x
+    patterns    5,728   169       575        | 33.9x
+    rules      11,301   136       400        | 83.1x
+    parsing     3,573   95        394        | 37.6x
+
+    -> The claimed range 40-70x is WRONG. Actual 33.9-83.1x. Two families
+       fall below 40x and one exceeds 70x. The mean (~60x) is inside the
+       claimed band, but the stated range excludes 3 of 6 measurements.
+7.2 What the comparison measures. These numbers compare LEARNED ARTIFACTS
+    only. For lookup the artifact IS the entire learned system (plus 39
+    LOC of generic table code). For symbolic the artifact is a manifest
+    of rule NAMES; the actual rule implementations live in code:
+    symbolic.py 5,581 B + shared task kernels 31,216 B + interface 675 B.
+    Complete-deployment accounting (code + artifact):
+
+    system      code (B)                 deployable per family (B)
+    lookup      1,400 + 675              5,648 - 13,376
+    symbolic    5,581 + 31,216 + 675     37,558 - 37,641
+    procedures  9,924 + 31,216 + 675     42,203 - 42,390
+
+    -> At the complete-deployment level the comparison INVERTS: the
+       symbolic system ships 2.8x-6.7x MORE bytes than the lookup system
+       per family (procedures 3.2x-7.5x more). The rules' knowledge is
+       human-written code, which the artifact byte count hid.
+7.3 Corrected statement of the storage finding:
+    (a) Learned state per family at equal (perfect) in-distribution
+        accuracy: symbolic 86-169 B vs lookup 3.6-11.3 KB = 33.9-83.1x
+        smaller; procedures 9.1-28.3x smaller than lookup.
+    (b) Complete deployment: symbolic/procedures carry a FIXED ~37-42 KB
+        code cost (amortized across all inputs and families) while lookup
+        cost grows linearly with memorized examples (~18-57 B/example,
+        measured); crossover depends on corpus size, and for the 200-
+        example benchmark the lookup deployment is smaller in bytes.
+    (c) If the CPython interpreter (~21 MB RSS) is counted, all system
+        differences are noise; the mechanism comparison is meaningful
+        only at the algorithm/state level, as staged here.
+    (d) "orders of magnitude less persistent storage" (original report)
+        is overstated: 33.9-83.1x is ~1.5 orders of magnitude, not
+        "orders" plural; for procedures it is 0.95-1.45 OOM.
+7.4 RAM and bytes-moved were never claimed as storage results in the
+    original report and are not re-derivable here (tracemalloc covers
+    Python allocations only; io_bytes is a boundary proxy). No change.
+
+8. HUMAN-PROVIDED PRIOR KNOWLEDGE ACCOUNTING
+--------------------------------------------
+8.1 Cost of authoring the "zero-training" symbolic system (omitted from
+    the original resource tables):
+    - Written specifications (stored verbatim in each dataset file):
+      874-1,727 B per family, 100-190 words each; 6,952 B / 849 words
+      total across the six families.
+    - Rule implementations: symbolic.py 173 LOC / 5,581 B.
+    - Algorithm kernels the rules execute: 903 LOC / 31,216 B across the
+      six task modules (shared with the procedures system).
+    - The procedures system additionally carries 278 LOC of library/
+      selection code and 20 labeled examples per family for selection.
+    Human authoring is a real resource cost; it was excluded from the
+    original accounting because it is not machine-measurable at runtime.
+    It must be stated wherever "zero training" appears.
+8.2 Prior information supplied to each system (corrected table):
+
+    prior                                        lookup  symbolic  procedures
+    training pairs (200/family)                    yes      no        20 seen
+    written task spec (grammar, predicates,          no     yes         yes
+      label definitions, parameter ranges)
+    knowledge of train-ABSENT structures             no     yes         yes
+      (subtraction, "-" production, "balanced",
+      vowel_count/max_digit, negative values,
+      whitespace) i.e. the generalization-axis
+      design
+    candidate library compositions                  n/a      no         yes
+    selection policy (Occam tie-break)              n/a      no         yes
+    canonical serialization convention              yes     yes         yes
+    shared instrumented kernels                     no      yes         yes
+    knowledge of scoring/abstention semantics       yes     yes         yes
+
+8.3 Consequences:
+    (a) The symbolic system's 0.667 mean shift-axis score is AUTHORED
+        anticipation, not learned generalization: the rule author knew
+        which structures the shift axes would present. The original
+        report disclosed "rules cover more than training instantiates"
+        but did not state that this equals knowledge of the test design.
+    (b) The procedures library contained the same latent coverage
+        (sub2 candidate, classifier_v4 with balanced, interpreter_full,
+        parse_full_grammar), so the symbolic-vs-procedures contrast
+        isolates HOW the same prior pool is used (always-all-rules vs
+        data-selected subset). This part of the original design is
+        sound and the H3 finding stands.
+    (c) Lookup is the only system whose information comes solely from
+        data; it is the correct memorization extreme.
+    (d) No system is prior-free; the neural baseline in PZ-002 will
+        also carry encoding priors, which the design requires to be
+        declared in the same table format.
+
+9. EVERY FAILED TEST AND LIMITATION
+-----------------------------------
+Findings against the original report (all recomputed, none assumed):
+  F1. "40-70x" storage range: FAILS (actual 33.9-83.1x; 3 of 6 families
+      outside the claimed range).
+  F2. Complete-system reading of the storage claim: FAILS (inverts;
+      symbolic deploys 2.8-6.7x more bytes than lookup per family).
+  F3. "orders of magnitude" phrasing: overstated (~1.5 OOM max).
+  F4. Report timing numbers vs saved result files: inconsistent (run-1
+      vs run-2 provenance; deltas <= 4%; deterministic fields identical;
+      saved files authoritative).
+  F5. README lookup us/query range "1.2-2.6": actual 1.19-2.70.
+  F6. Ground-truth circularity for rules/patterns in the original design
+      (mitigated: this audit's independent reimplementations reproduce
+      5,382/5,382 stored outputs, so the DATA is sound; the original
+      EVIDENCE structure was weaker than presented).
+  F7. sequences gen_distribution_shift: only 58 unique inputs behind 100
+      items (27 duplicated keys) - split-level precision caveat.
+  F8. sorting shift is distribution-level: 91% of shift items contain a
+      negative value, not 100%; a per-item reading of the spec would
+      overstate the shift's completeness.
+  F9. 4/195 arithmetic test items are commuted duplicates of train items
+      (no exact-key leak; would leak into any semantics-aware memorizer).
+  F10. 1 patterns test item also appears in gen_unseen_combinations
+      (eval-eval overlap; no scoring effect).
+  F11. History claims in the report's "Failures found and fixed" section
+      (earlier 65/20 collision counts, 3 self-test bugs, KeyError bugs,
+      the 'same_parity' redesign) reference a run history NOT preserved
+      in artifacts; only the final state is verifiable. Listed as
+      unverifiable, not as false.
+  F12. Training wall/CPU times include tracemalloc overhead (uniform
+      across systems; no ranking change at this scale).
+  F13. Ops counters are not cross-comparable (disclosed; confirmed).
+  F14. Energy not measured (correctly declared; no estimate anywhere).
+  F15. No variance estimates in the original (single seed) - now supplied
+      by the 5-seed replication (variance ~0 except two procedures cells).
+  F16. tracemalloc covers Python allocations only; io_bytes is a boundary
+      proxy, not memory traffic; bytes-moved remains unmeasured.
+Limitations that stand (unchanged, all disclosed originally): six small
+  synthetic families; human-authored rules and libraries; CPython single
+  machine; <1 s runtime; no neural system yet; no natural tasks; results
+  do not extrapolate to neural-scale workloads or energy efficiency.
+
+=======================================================================
+PART 4 OF 4 (sections 10-11)
+=======================================================================
+
+10. CORRECTED SCIENTIFIC CONCLUSIONS
+------------------------------------
+10.1 Hypothesis-by-hypothesis verdict (with corrections):
+  H1 (memorization): SUPPORTED. Train accuracy 1.000 on all seeds; every
+     one of the 30 eval cells 0.000 on all 5 seeds; storage grows
+     linearly at 17.9-56.6 B/example (measured). Untouched by audit.
+  H2 (symbolic rules): SUPPORTED with a scope correction. 1.000 on all 20
+     in-spec generalization cells (4 axes x 6 families x 5 seeds) and 0.000
+     on both deliberate novel-structure shifts, as designed. CORRECTIONS:
+     (i) shift-axis success is authored anticipation of the test design,
+     not learning; (ii) rules/patterns ground truth was shared-code in the
+     original design - the 1.000s there are now independently verified by
+     this audit (0/5,382 mismatches), but they were conformance evidence
+     in the original, not independent evidence.
+  H3 (procedure selection): SUPPORTED. Test 1.000 everywhere; gen mean
+     0.802 (5-seed range 0.801-0.804); failures decompose into (a) the
+     Occam tie-break discarding latent library coverage (arithmetic
+     complexity, patterns complexity, rules shift, parsing shift) and (b)
+     genuine library limits (Fibonacci recurrence, alternating_parity -
+     absent from every candidate). Selection never flips across seeds.
+  H4 (storage asymmetry): PARTIALLY SUPPORTED, RESTATED. Learned-state
+     ratio 33.9-83.1x (not 40-70x) at matched in-distribution accuracy;
+     the complete-deployment comparison inverts (symbolic ships ~37.6 KB
+     of code; lookup ships 5.6-13.4 KB at 200 examples); "orders of
+     magnitude" -> "34-83x (~1.5 OOM)".
+10.2 Corrected bottom line (replaces the original Conclusion paragraph):
+    "On this benchmark, at matched (perfect) in-distribution accuracy, an
+    exact-match memorizer has zero off-distribution accuracy at any
+    storage size, while spec-authored rules reach 0.933 mean generalization
+    with 86-169 B of learned state and data-driven procedure selection
+    reaches 0.802 with 388-575 B. The rules' and libraries' knowledge is
+    human-authored code (~31-42 KB deployed, plus ~850 words of written
+    spec per experiment), so stage 1 measures mechanism differences under
+    strong human priors - memorize vs rule-fire vs select - and does NOT
+    measure autonomous learning efficiency, neural systems, hybrids, or
+    energy. The shift-axis successes of the authored systems encode
+    foreknowledge of the generalization-axis design."
+10.3 What the six synthetic families justify: the mechanism-level
+    separation (memorization vs authored rules vs library selection) with
+    near-zero seed variance, and the leakage-guard methodology. What they
+    do NOT justify: any claim about resource-efficient intelligence in
+    general, natural tasks, sub-symbolic inputs, training-compute costs of
+    learned systems, or energy (never measured). "Strictly dominate" is
+    therefore withdrawn as general language; it holds only within
+    {lookup, symbolic, procedures} on this benchmark.
+
+11. PZ-002 EXPERIMENTAL SPECIFICATION
+-------------------------------------
+Full design: download/project_zero/designs/PZ002_design.md (written during
+this audit; nothing implemented). Summary of the binding requirements:
+  11.1 Systems: S4 small neural baseline (per-family NumPy networks,
+       1e3-1e4 params, 3-architecture search, declared encodings), S5
+       EMBER-inspired error-gated learner (base predictor + case store that
+       allocates ONLY on prediction error; store-size vs accuracy curves),
+       S6 hybrid lookup+symbolic (preregistered expectation: equals
+       symbolic accuracy on all guarded splits; quantifies whether
+       memorization adds anything beyond rules).
+  11.2 Matched-accuracy protocol: compare at (a) matched test accuracy
+       band >= 0.95 and (b) full accuracy-vs-resource Pareto curves.
+       Training and inference costs always reported SEPARATELY.
+  11.3 Neural fairness: the 200-example budget is reported alongside an
+       explicit 10,000-example budget variant (declared, guard-protected);
+       hyperparameter search on a separate 1,000-example val split;
+       >= 5 training seeds per cell; early stopping honored; the NN is
+       never declared "unable to learn X" unless it failed under the
+       adequate budget.
+  11.4 Neural accounting: parameter count; training operations counted
+       analytically (labeled estimate) plus measured wall/CPU seconds
+       (labeled measurement); never conflated.
+  11.5 Storage: learned_state_bytes and deployable_bytes (code + state)
+       reported side by side for every system, following the PZ-001
+       audit correction.
+  11.6 Prior knowledge: a mandatory declaration table per system
+       (encodings, heads, search space, budgets, any hand tuning).
+  11.7 Energy: only physically measured joules if a meter exists; no
+       estimates, ever.
+  11.8 Preregistered hypotheses H5-H8 with explicit falsification
+       criteria (design doc section 5), same 5 seed roots, same leakage
+       guard, inference-read-only requirement for all systems.
+
+END OF REPORT
+=============
+Artifacts of this audit: download/project_zero_audit/{PZ001_AUDIT_REPORT.txt,
+audit_integrity.json, accuracy_recheck.csv, replication/...}; audit scripts
+at scripts/{audit_pz001.py, replicate_pz001.py}. Original PZ-001 preserved
+byte-for-byte under download/project_zero/.

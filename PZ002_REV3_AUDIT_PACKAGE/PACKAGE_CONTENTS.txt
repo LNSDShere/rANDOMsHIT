@@ -1,0 +1,99 @@
+PZ-002 REVISION-3 AUDIT PACKAGE — PACKAGE CONTENTS
+==============================================================================
+Package root      : PZ002_REV3_AUDIT_PACKAGE/
+Packaged on       : 2026-11-28 13:11:43 UTC
+Members           : 63 files (62 originals + this contents file)
+Uncompressed size : 4,668,362 bytes (originals, byte-copied)
+
+PROVENANCE AND INTEGRITY
+------------------------------------------------------------------------------
+Every member below is a direct byte copy of an original file taken
+from the paths shown; no deliverable was modified, regenerated or
+re-run for this package. After archive creation the packaging script
+re-opens the zip, validates every member CRC and recomputes every
+member SHA-256 against its source file (byte-identity gate).
+
+Section notes:
+  specification/  complete revised specification, Revision 3 audit
+                  round 3; contains the full REVISION LOG (rounds 1-3).
+  scripts/        assertion script, independent manifest verifier,
+                  audit runner (byte-identical to the executed copies).
+  manifests/      42 JSONL dataset manifests + manifest_index.json
+                  (index records the sha256 of each dataset file).
+  reports/        split-intersection report, system accounting CSV,
+                  and the verifier's full JSON report (referenced by
+                  the last line of pz002_verifier_stdout.txt).
+  run_logs/       both assertion runs (stdout/stderr), verifier
+                  stdout/stderr, run metadata.
+  archive/        previous specifications (v1 original, rev 2,
+                  rev-3 round-2 state) and the archived round-2
+                  arithmetic assertion run log.
+  pz001/          PZ-001 audit report included verbatim; its
+                  Section 1 'PROJECT FILE INVENTORY' is the PZ-001
+                  artifact inventory.
+
+MEMBER LIST (arcname | bytes | sha256 | original path)
+==============================================================================
+specification/PZ-002_specification_revised.txt | 119261 | 3f0ca83afde940bc834a37af109a728855da5e26d969e1302f2652fd200563da | PZ-002_specification_revised.txt
+scripts/pz002_design_assertions.py | 130486 | cd2f8c3da4b406080243c5dbfa21828321c78fb6e84277af88111841dac780b5 | pz002_design_assertions.py
+scripts/pz002_manifest_verifier.py | 24541 | c69cdd59a5b7d414fb9e87b2d5e8e620fa44c392271bc2b4478231de2d6be789 | pz002_manifest_verifier.py
+scripts/run_pz002_audit.sh | 3803 | 90e17acdb50acc586ac94301e5d100fbdc4bfd4aa118596546f9f1ccc7099537 | run_pz002_audit.sh
+manifests/manifest_index.json | 17173 | b751daf4af41cebec267e3764804e7f11c7a81203c765251f8b01e9413f33409 | pz002_manifests/manifest_index.json
+manifests/f1__axis_complexity.jsonl | 29742 | 0b1697da72d1045f1a6a03b8402c2801a39df32b0255334513e7497d7ffb6f84 | pz002_manifests/f1__axis_complexity.jsonl
+manifests/f1__axis_distribution_shift.jsonl | 25838 | c7988d4511bd5003a42ddef3a0986d1343b20ef7d458450263a8c3cbf9371140 | pz002_manifests/f1__axis_distribution_shift.jsonl
+manifests/f1__axis_unseen_combinations.jsonl | 26083 | 0ee596cd9de30048b7113e9c1998536d31eb2da95734104285a46943808970f3 | pz002_manifests/f1__axis_unseen_combinations.jsonl
+manifests/f1__axis_unseen_values.jsonl | 25828 | 8c699d7309d44f955de34999b968699ed7af7ba8579354d8c35abe6f567b66f0 | pz002_manifests/f1__axis_unseen_values.jsonl
+manifests/f1__test_id.jsonl | 56841 | 2b01ac38a771c67ade198050ef361b0d2b689290a6357a09df58fbb437c8b057 | pz002_manifests/f1__test_id.jsonl
+manifests/f1__train.jsonl | 222940 | 788930fbe65a0c5de8a2dfa8ea34080dbb619d3a3034cefecb6cb8e3f1ba0c79 | pz002_manifests/f1__train.jsonl
+manifests/f1__val.jsonl | 54716 | 8b4c8f4097ac229e001eb14186d5c1db179177594e13a27d962d69b52e5d7320 | pz002_manifests/f1__val.jsonl
+manifests/f2__axis_unseen_combinations.jsonl | 38311 | a73eec47fa0e0131984299f6e086f3c71950d4a0ade4e019555d0a15c95d1d54 | pz002_manifests/f2__axis_unseen_combinations.jsonl
+manifests/f2__test_id.jsonl | 84761 | 685094a874d20117d3231f314abfdc91bf7dfb2079433bd935be6f3ffbad756e | pz002_manifests/f2__test_id.jsonl
+manifests/f2__train.jsonl | 335302 | b00cf018e98ccebe3d0b1b27c0a712f52bc6bd24898d34f31b635307b5a75270 | pz002_manifests/f2__train.jsonl
+manifests/f2__val.jsonl | 82746 | 86cdec8a86de69337de5b40528d80fdb2d8512ae67e7fd04cdb64ab7634542d3 | pz002_manifests/f2__val.jsonl
+manifests/f3__axis_complexity.jsonl | 50545 | 68514d15257178451597ce336f462f6f79bbe6e3774aacf377ff2570336ab3c7 | pz002_manifests/f3__axis_complexity.jsonl
+manifests/f3__axis_distribution_shift.jsonl | 58344 | 619f6a2e6d63fe96ba525bffd7759aed6995e28ec9f982fad18f9508fc296b48 | pz002_manifests/f3__axis_distribution_shift.jsonl
+manifests/f3__axis_longer.jsonl | 62467 | 95b76d8a7f6a924a1d706cd22ccab4d5267a3ddb586d5189c6535febfe81887c | pz002_manifests/f3__axis_longer.jsonl
+manifests/f3__axis_unseen_combinations.jsonl | 55039 | 6d73f9e424f03e476097500f0fccca79bf9235cbc3ea379bbbe6662a89106397 | pz002_manifests/f3__axis_unseen_combinations.jsonl
+manifests/f3__axis_unseen_values.jsonl | 54738 | e98c962aa575cbedbbf5e8db1f70ea243427d984abbb65b52b9d3c08104eade3 | pz002_manifests/f3__axis_unseen_values.jsonl
+manifests/f3__test_id.jsonl | 126935 | 2c185f0c8ed86e0c290e325306326139ec32b8870d0a3e497771cc386ed34a31 | pz002_manifests/f3__test_id.jsonl
+manifests/f3__train.jsonl | 502712 | c2db1d30a308c4c757982e07da43a4177031ea154fa577d4bf419222cfc3a82d | pz002_manifests/f3__train.jsonl
+manifests/f3__val.jsonl | 124783 | f96b6cddf98058aa59610e3d0f9a875c32ea673ea36896f0e075f1f2f912eada | pz002_manifests/f3__val.jsonl
+manifests/f4__axis_complexity.jsonl | 57115 | c2cd3d28a1130f83fc3fef243c4afa402c88c90c14f92c02b6febb96d18a0608 | pz002_manifests/f4__axis_complexity.jsonl
+manifests/f4__axis_distribution_shift.jsonl | 62517 | 421b758e379b8ef6e3cba536ea5f2bffffc341d56c144fe908616c68f958c21f | pz002_manifests/f4__axis_distribution_shift.jsonl
+manifests/f4__axis_longer.jsonl | 75253 | 2be1e1c53df57ecfaa005029c837f1b3914e277d4f28ec09155531a628e8cb25 | pz002_manifests/f4__axis_longer.jsonl
+manifests/f4__axis_unseen_combinations.jsonl | 63042 | 691a1193b2a37de4ddb6ee03a8292857da6ad9efd52af55560e1b3bbdb0e034d | pz002_manifests/f4__axis_unseen_combinations.jsonl
+manifests/f4__axis_unseen_values.jsonl | 63963 | e48b55064e630c8553761a5ca62014f3ad9f68e3d2651ecf2c721b17cb0c5339 | pz002_manifests/f4__axis_unseen_values.jsonl
+manifests/f4__test_id.jsonl | 147398 | f55cf9c940b533a430f8bb9107670a7987ed6a426cfc9954b5dacd5f9df311d0 | pz002_manifests/f4__test_id.jsonl
+manifests/f4__train.jsonl | 583083 | ed6731ddc5c5b7cb2bec8d6c87d75bf6a7e2bc7508369f5d86f434cd84c39955 | pz002_manifests/f4__train.jsonl
+manifests/f4__val.jsonl | 145112 | ba84b8ef7e3623b4b6caf01f473d7ff958e88f769651d72e4022413446e5c5f7 | pz002_manifests/f4__val.jsonl
+manifests/f5__axis_complexity.jsonl | 24847 | ecafbf8dca9afde820660d3056f916050398e500edb771ff1f0bc54d88d12b64 | pz002_manifests/f5__axis_complexity.jsonl
+manifests/f5__axis_distribution_shift.jsonl | 24320 | 34906f18e30f60255e87ce9aa53f429d514247772832bd255fa976b5c47a5e94 | pz002_manifests/f5__axis_distribution_shift.jsonl
+manifests/f5__axis_unseen_combinations.jsonl | 24431 | 8a16c6faaa1477f3d881c64576792e5ada754a05fec9044c6273a43c3b450bc6 | pz002_manifests/f5__axis_unseen_combinations.jsonl
+manifests/f5__axis_unseen_values.jsonl | 23731 | 017ced2b5c4d1a2a6822c05b4959826b4d7e90dfb037fdf1983e6679b3f6df88 | pz002_manifests/f5__axis_unseen_values.jsonl
+manifests/f5__test_id.jsonl | 52584 | bf0f6d4843264fb3f16d9d6495572d100cffc74f8c6e9c48be70d6c617cd3276 | pz002_manifests/f5__test_id.jsonl
+manifests/f5__train.jsonl | 206170 | afccc8919ca9c5551510eea0228c9bb2aa503a683b0ea12356af5c870abac391 | pz002_manifests/f5__train.jsonl
+manifests/f5__val.jsonl | 50627 | 57683d996374c10f6587f279e7064fc385a2ee981f5b1b6836f2262991d5d518 | pz002_manifests/f5__val.jsonl
+manifests/f6__axis_complexity.jsonl | 26554 | 966935f8e172ccbf0a53b0fe93173c9c62b64a2882c8dd7f0b9b384739ca2448 | pz002_manifests/f6__axis_complexity.jsonl
+manifests/f6__axis_distribution_shift.jsonl | 27680 | f35967851c88df981384df38f467abf9b5f4b09eb429cde0252c0eddce1d1276 | pz002_manifests/f6__axis_distribution_shift.jsonl
+manifests/f6__axis_longer.jsonl | 24547 | 7577b477ce4bb3339e7d905e1b23f2b6e33b9fa088daa8127cb21ea1ab5f6eea | pz002_manifests/f6__axis_longer.jsonl
+manifests/f6__axis_unseen_combinations.jsonl | 25998 | c337dee36ea5364a4182b31845c0e01a531e80eb0010c0be7dddd7641a6a8bf3 | pz002_manifests/f6__axis_unseen_combinations.jsonl
+manifests/f6__axis_unseen_values.jsonl | 25761 | 40d4f5957fe170d327fed310c7b37b9a335ae9fcce7392ce83bc3676bdc546dc | pz002_manifests/f6__axis_unseen_values.jsonl
+manifests/f6__test_id.jsonl | 56171 | 6db16887f265f93290745bdb521ea57c97893117f5cba28384d0d62e201705e7 | pz002_manifests/f6__test_id.jsonl
+manifests/f6__train.jsonl | 220764 | 0eeff21cb51ed7fe1aad9bbe1bb94bfe2d2fda57638186abc7c1dbda2e9b9471 | pz002_manifests/f6__train.jsonl
+manifests/f6__val.jsonl | 54196 | 481044cdad0bee8eb6d3d4cdf6c55e562b2adafb67bdc52d26621c3a6cc81077 | pz002_manifests/f6__val.jsonl
+reports/pz002_split_intersection_report.json | 8999 | a8b67638fe67c80415063dadc4ccecf948cd351b9184e4b05e92225c2b559e5c | pz002_split_intersection_report.json
+reports/PZ-002_system_accounting.csv | 14365 | 9a2a868837a3c3c29609440fec5cbdc0e653f95e57b1b8a6ec457147cc478219 | PZ-002_system_accounting.csv
+reports/pz002_verifier_report.json | 9119 | 84e6f04d8fe2574496e7d544d69fed0299f6e39d948e8eadc06af64832a6fe23 | pz002_verifier_report.json
+run_logs/pz002_assertion_stdout.txt | 25020 | e3b882ae0c4862919cdc3f759279c125199d50ec654c0ec8ca4cc87cee341d25 | pz002_assertion_stdout.txt
+run_logs/pz002_assertion_stdout_run2.txt | 25020 | e3b882ae0c4862919cdc3f759279c125199d50ec654c0ec8ca4cc87cee341d25 | pz002_assertion_stdout_run2.txt
+run_logs/pz002_assertion_stderr.txt | 0 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | pz002_assertion_stderr.txt
+run_logs/pz002_assertion_stderr_run2.txt | 0 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | pz002_assertion_stderr_run2.txt
+run_logs/pz002_verifier_stdout.txt | 2394 | 5ce1f25dd9f2fb6b0dc4000f846a2ca078729013c092e9cc67e3b83efc024540 | pz002_verifier_stdout.txt
+run_logs/pz002_verifier_stderr.txt | 0 | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | pz002_verifier_stderr.txt
+run_logs/pz002_assertion_run_metadata.txt | 1467 | f237c63d5290de9374afd2b42edf7dd55ff6fe32de363ac1626e092cf7f0a5be | pz002_assertion_run_metadata.txt
+archive/PZ-002_specification_part1_v1_original.txt | 14557 | acd669396ea2d70b330d00483c30728662d6783b2f363d2ea23acdf39781ae86 | archive/PZ-002_specification_part1_v1_original.txt
+archive/PZ-002_specification_rev2_parts1-2_20261128.txt | 45056 | f48ce2104a85ca4845e09e497fed8585a5501c915dc0b511d2d1fba12d0d3fb5 | archive/PZ-002_specification_rev2_parts1-2_20261128.txt
+archive/PZ-002_specification_rev3_round2_state_20261128.txt | 93886 | dcb8ec3490315939cadb5c20da1e24d0f4393757b5070d56c51569112ae4343a | archive/PZ-002_specification_rev3_round2_state_20261128.txt
+archive/pz002_assertions_round2_arithmetic_run.log | 14088 | 0be5f427d0e41641cd223997b68271694f3bf6f797729c25489736304e183322 | archive/pz002_assertions_round2_arithmetic_run.log
+pz001/PZ001_AUDIT_REPORT.txt | 34592 | 5f47402552fd965fb96fda484f2833705a446ba76f7afabb5da4f30d9ee7dd0d | project_zero_audit/PZ001_AUDIT_REPORT.txt
+PACKAGE_CONTENTS.txt | (this file, generated by the packaging run)

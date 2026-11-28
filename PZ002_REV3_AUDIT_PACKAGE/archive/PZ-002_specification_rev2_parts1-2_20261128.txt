@@ -1,0 +1,758 @@
+================================================================================
+PROJECT ZERO — PZ-002 DESIGN REVISION
+REVISED EXPERIMENTAL SPECIFICATION — REVISION 2 (revised Part 1 + Part 2)
+Revision date: 2026-11-28
+Status: DESIGN DOCUMENT. No PZ-002 experiment has been run. Nothing in this
+document is a measurement, a result, or a performance claim.
+Provenance: Revision 2 incorporates audit corrections REV-1..REV-8 issued by
+the research director. The original (revision 1) Part 1 text is preserved
+unmodified at download/archive/PZ-002_specification_part1_v1_original.txt.
+Every changed passage is tagged [REV-n]. Unchanged passages are carried over
+verbatim in meaning.
+Design assertions: scripts/pz002_design_assertions.py (run 2026-11-28, all
+assertions passed). This script performs specification arithmetic only —
+enumerations and parameter counts — not experiments.
+Parts issued: revised Part 1 (Sections 1-4) + Part 2 (Sections 5-8).
+Part 3 (Sections 9-13) will be appended when requested.
+================================================================================
+
+REVISION LOG (correction -> where applied)
+  REV-1  Reachable output sets: executable enumeration + exact sorted values
+         for F1, F5, F6; assertions for 49 / 17 / 172; generation-time target
+         membership gate.                       -> Section 4 (F1, F5, F6), 8.8
+  REV-2  F2 random baseline corrected: exact per-input probability
+         prod(m_v!)/8!, analytic expectation, empirical baseline added.
+                                                -> Section 4 (F2), 4.6, 8.6
+  REV-3  F3 splits: generator-specific reporting, parameter-range shifts,
+         duplicate/near-duplicate checks, overlapping-generator checks,
+         persistence baseline, fitted-rule baseline.
+                                                -> Section 4 (F3), 8.2, 8.4
+  REV-4  F4 labels: deterministic precedence policy for ambiguous sequences;
+         multi-match counts and proportions reported.
+                                                -> Section 4 (F4), 8.5
+  REV-5  F6 generalization: unique-expression census, structural splits,
+         operand-combination holdouts, memorization and symbolic baselines.
+                                                -> Section 4 (F6), 8.3, 8.4
+  REV-6  Neural parameter count: full layer-by-layer table, per-family and
+         total counts, independent assertion script (total = 8,248), model
+         storage reported separately from deployable system size.
+                                                -> Section 5
+  REV-7  Fairness: identical raw inputs, equivalent training examples,
+         five information channels distinguished, no small-artifact-fallsacy.
+                                                -> Section 4.7, 8.7
+  REV-8  Reproducibility: dataset sizes per split/family, seed handling,
+         split-generation procedure, duplicate/leakage check procedures.
+                                                -> Section 8.1-8.3, 8.8
+
+RECORD STATUS (stated for the record, per project scientific rules)
+R1. This environment's project record contains no PZ-001 artifacts (no source
+    files, datasets, manifests, or result files) and no files containing the
+    PZ-001 audit report or the original PZ-002 specification text.
+R2. This revision therefore cites no empirical value from PZ-001 or from the
+    audit. Every quantity below is one of three kinds: (a) a protocol
+    definition fixed by this specification; (b) a design choice; (c) an
+    explicitly labeled estimate to be measured at implementation time.
+R3. No PZ-002 experiment has been run. Nothing in this document is a
+    measurement, a result, or a claim of performance.
+R4. If the completed audit report and the original PZ-002 specification exist
+    in another record, attach them to the project file; the change list
+    (Section 11, Part 3) will be reconciled against the original text then.
+R5. PZ-001 will not be modified. The PZ-002 harness is independent code and
+    generates its own datasets with documented provenance.
+R6. [REV-2] The Part 1 (revision 1) claim that a random permutation matches
+    the sorted sequence "with probability <= 1/8!" was WRONG for inputs
+    containing duplicate values. Corrected in Section 4 (F2) and 4.6. The
+    correction is retained here as a record of the error.
+
+DELIVERABLES MAP (directive items -> sections)
+  D1  Revised specification ............ Sections 1-8 (revised Part 1 + Part 2)
+  D3  Prior-information budget table ... Section 9  (Part 3)
+  D4  Hypotheses + falsification table . Section 10 (Part 3)
+  D2  Changes from original spec ....... Section 11 (Part 3)
+  D5  Unresolved design risks .......... Section 12 (Part 3); interim list 8.10
+  D6  Implementation recommendation .... Section 13 (Part 3)
+
+================================================================================
+REVISED PART 1
+================================================================================
+
+SECTION 1 — SCOPE AND RESEARCH OBJECTIVE (unchanged from revision 1)
+
+1.1  Objective (unchanged from the PROJECT ZERO charter): investigate
+     computational principles that reduce the resources required to acquire
+     and use useful intelligence — training computation, inference
+     computation, RAM, persistent storage, memory traffic, and energy.
+
+1.2  Binding non-assumptions for all PZ-002 design and reporting:
+     (a) neural networks are not presumed to be the final solution;
+     (b) symbolic systems are not presumed inherently superior;
+     (c) smaller learned-state size is not presumed to imply lower total
+         resource consumption;
+     (d) success on these six synthetic families is not presumed to establish
+         general intelligence or to transfer beyond them.
+
+1.3  PZ-002 is a mechanism comparison at small scale. It produces evidence
+     about six mechanisms on six task families under matched reporting
+     conditions. It does not solve the charter problem and does not deliver
+     a verdict about any technology class.
+
+1.4  Prohibited claims: energy efficiency without physical measurement; an
+     overall "efficiency winner" derived from aggregated scores without
+     pre-declared, sensitivity-tested weighting; any extrapolation beyond the
+     six families and their declared ranges.
+
+SECTION 2 — PRINCIPLE P0: THREE SEPARATED RESEARCH QUESTIONS (unchanged)
+
+Q-A  LEARNABILITY — can the system learn the task at all?
+     Metric: exact-match accuracy per (system x family x split) after
+     training, plus training-set fit (convergence evidence).
+
+Q-B  LEARNING COST — how much computational work to learn the task?
+     Metrics: machine training data (record count, bytes); machine training
+     time and computational work (instrumented operation count, wall-clock
+     seconds, peak training RAM, number of data passes); human specification
+     cost proxy (bytes/lines of human-authored specification and code
+     attributable to the system, plus the count of discrete design decisions
+     recorded in the prior-information ledger, Section 9). Energy is not
+     reported anywhere in PZ-002 (no physical measurement instrument).
+
+Q-C  INFERENCE COST — how much computational work to solve new instances
+     afterward?
+     Metrics: per-query wall-clock (median, IQR, p95 over >= 10,000 queries);
+     instrumented operations per query; estimated bytes moved (state read +
+     input/output + retrieval traffic); peak inference RAM; learned-state
+     size AND complete deployable artifact size (code + runtime + learned
+     state), reported as two separate numbers.
+
+2.1  Reporting rules:
+     (i)   all three blocks are reported for all six systems; any omission is
+           flagged as missing data, never left blank silently;
+     (ii)  no single efficiency score appears in the primary report; any
+           aggregate must pre-declare its weighting and show sensitivity to
+           that weighting;
+     (iii) cross-system cost comparisons are made at matched accuracy only
+           (protocol in Section 10, Part 3).
+
+SECTION 3 — SYSTEMS UNDER COMPARISON (unchanged)
+
+S1  Lookup / memorization — hash table from canonical input to output;
+    "learning" = storing training examples up to capacity. On a lookup miss,
+    S1 abstains (abstention counted incorrect; rate reported).
+S2  Symbolic rules — human-authored per-family rules; no machine learning,
+    no machine training data.
+S3  Reusable procedures — human-authored algorithms (sorting routine,
+    expression evaluator, pattern tests, rule interpreter); no machine
+    learning.
+S4  Neural baseline — six small MLPs, one per family, fixed total parameter
+    budget (Section 5); established components only.
+S5  EMBER-inspired error-gated learner — the S4 networks as fixed, frozen
+    base predictors plus an error-gated case memory (Section 6).
+S6  Hybrid lookup + symbolic — lookup table with the S2/S3 symbolic engine as
+    fallback on miss (Section 7).
+
+Design notes: S1-S3 are controls so the new learning systems are compared
+against non-learning and non-neural references. All six systems consume
+identical serialized test inputs, use identical scoring, have no access to
+ground-truth implementations or test labels, and perform no test-time
+adaptation in the primary experiment.
+
+SECTION 4 — TASK FAMILIES AND INPUT/OUTPUT REPRESENTATIONS (revised)
+
+Conventions for all systems: identical serialized inputs; normalization uses
+only fixed generation bounds declared in advance, never statistics computed
+from test data; scoring is exact match on the decoded output; abstention
+counts as incorrect and its rate is reported separately; a target that does
+not belong to its family's declared reachable set is a generation error that
+aborts dataset production (assertion gate, see 8.8).
+
+F1  INTEGER ARITHMETIC
+    Task: compute a op b; a,b in [0,9]; op in {+,-,*}.
+    Input encoding: (a/9, b/9, one-hot op (3)) -> 5-dim.
+    Output type: one integer.
+    [REV-1] Reachable set R1, exact sorted values (enumeration-verified,
+    asserted count 49): [-9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4,
+    5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 24, 25, 27,
+    28, 30, 32, 35, 36, 40, 42, 45, 48, 49, 54, 56, 63, 64, 72, 81].
+    R1 is NOT the full interval [-9, 81]: e.g., 19, 22, 23, 26, 29, 31 are
+    unreachable. Class<->integer mapping table is fixed in the dataset
+    manifest and never re-derived at runtime.
+    Neural decoding: softmax over 49 classes; argmax.
+    Scoring: exact integer match.
+
+F2  SORTING
+    Task: sort a sequence of N=8 integers ascending.
+    [REV-2] Declared generation: 8 i.i.d. uniform integers from [0,99],
+    drawn WITH replacement (duplicate values therefore occur; P(at least one
+    duplicate) = 0.249694 under the declared distribution).
+    Input encoding: 8 values /99 -> 8-dim.
+    Output type: a permutation of 8 elements.
+    Neural decoding: one real score per element; output = argsort of the
+    scores (ascending; ties broken by element index). A valid permutation is
+    produced structurally for ANY score vector; duplicate assignments are
+    impossible by construction.
+    Training loss: RankNet-style pairwise logistic loss on score differences
+    (Burges et al. 2005); pairs with equal values excluded from the loss.
+    Scoring: sequence-level — the arranged sequence must equal the
+    independently sorted value sequence exactly; any valid arrangement of
+    equal elements is accepted; permutation identity is never scored.
+    [REV-2] Random-permutation baseline (corrected): for an input with value
+    multiplicities m_v, the exact probability that a uniformly random
+    permutation of the input multiset reproduces the sorted value sequence
+    is p(input) = prod_v m_v! / 8!. Per-input range: 1/8! = 2.480e-05 (all
+    values distinct) to 1.0 (all eight values equal). Expected value under
+    the declared generation distribution, computed exactly by the assertion
+    script: E[p] = 2.0473e-05 (partition-identity derivation, identity
+    verified on a small enumerated case). In addition, an EMPIRICAL
+    random-score baseline (i.i.d. N(0,1) scores, argsort decode,
+    sequence-level scoring, >= 10,000 trials) is measured per test split at
+    implementation time and reported alongside the analytic value.
+
+F3  SEQUENCE CONTINUATION (regression family)  [REV-3]
+    Task: given terms t1..t8, predict t9. Four generator types: arithmetic
+    (d in [-9,9], d != 0), geometric (r in {2,3}, start bounded), alternating
+    (+p/-q, p,q in [1,9]), quadratic (t_n = a + b*n + n^2, a in [0,50],
+    b in [0,20]). Generators resample until all nine terms lie in [0, 9999].
+    Input encoding: t1..t8, each /9999 -> 8-dim.
+    Output type: one integer in [0, 9999].
+    Neural decoding: linear regression unit;
+    y_hat = round(clip(y_norm_hat * 9999, 0, 9999)).
+    Normalization: fixed generation bound 9999, declared in advance; never
+    derived from data statistics.
+    Error calculation: training loss = MSE on the normalized target;
+    reported = MAE in original units, exact-match rate (rounded integer
+    equals t9), out-of-range/invalid-output rate.
+    [REV-3] Split and baseline requirements:
+    (a) GENERATOR-SPECIFIC REPORTING: every split reports accuracy broken
+        down by generator type (arithmetic / geometric / alternating /
+        quadratic); aggregate numbers are never reported alone.
+    (b) PARAMETER-RANGE DISTRIBUTION SHIFTS (unseen-values axis, per
+        generator): arithmetic d in +-[10,20]; geometric r=2 with starts in
+        [30,39] (train uses starts [1,29] for r=2 and start=1 for r=3);
+        alternating p,q in [10,20]; quadratic a in [51,100], b in [21,40].
+        All targets remain in [0,9999] via the resampling rule, so every
+        axis is scoreable.
+    (c) DUPLICATE AND NEAR-DUPLICATE CHECKS: exact duplicates by canonical
+        hash of the 8-term prefix; near-duplicates = same generator type AND
+        identical t1..t4. Counts per split pair reported (8.2); nothing
+        silently dropped.
+    (d) OVERLAPPING-GENERATOR CHECKS: each generated sequence is tested for
+        membership in every other declared generator family (e.g., constant
+        sequences produced by alternating with p=q; period-2 sequences
+        overlapping the periodic family in F4). Overlap counts per split are
+        reported in the manifest. F3 labels (the value t9) are well-defined
+        regardless of overlap; overlap affects interpretation, not scoring.
+    (e) PERSISTENCE BASELINE: predict t8 (no learning); reported per
+        generator on every split.
+    (f) FITTED-RULE BASELINE: for each instance, fit each of the 4 declared
+        generator families to t1..t8 by least squares, select the best fit,
+        extrapolate to t9. This is a per-instance inference-time procedure
+        (no training data); its per-query cost is declared and counted. It
+        defines the "simple explicit model" reference point for Q-A.
+
+F4  PATTERN RECOGNITION  [REV-4]
+    Task: classify a length-8 integer sequence (values in [0,99]) into one
+    of 5 classes {arithmetic, geometric, alternating, periodic block, none}.
+    Input encoding: 8 values /99 -> 8-dim.
+    Output type: class in a fixed set of 5.
+    Neural decoding: softmax over 5; argmax.
+    Scoring: exact class match.
+    [REV-4] Label definition (replaces "labels are generator identities"):
+    a sequence's label is the result of applying DETERMINISTIC MEMBERSHIP
+    TESTS to the raw sequence under a fixed precedence order
+        geometric > arithmetic > alternating > periodic > none,
+    implemented by an independent classifier (a candidate sequence is
+    "arithmetic" iff its successive differences are exactly constant, and so
+    on; "none" matches no family). The data generator is only the SAMPLER;
+    the label is a property of the sequence itself, so ground truth is
+    checkable independently of generation. Sequences matching more than one
+    family (e.g., alternating sequences, which are also periodic with period
+    2) receive the highest-precedence matching label; the count and
+    proportion of multi-match samples are computed at generation time and
+    reported per split. A rejected-sample variant (drop all ambiguous
+    sequences) is recorded as an alternative policy and is NOT adopted:
+    rejection would change effective sample sizes and bias class quotas.
+
+F5  RULE APPLICATION  [REV-1]
+    Task: apply one of 6 declared rules {x+3, 2x, x-1, floor(x/2), 10-x,
+    (x+5) mod 10} to x in [0,9].
+    Input encoding: one-hot rule (6) + x/9 -> 7-dim.
+    Output type: one integer.
+    [REV-1] Reachable set R5, exact sorted values (enumeration-verified,
+    asserted count 17): [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14,
+    16, 18]. Values 13, 15, 17 are unreachable.
+    Neural decoding: softmax over 17 classes (mapping table in manifest);
+    argmax.
+    Scoring: exact integer match.
+    Declared prior: the rule identity is given to learning systems as a
+    symbol (index); they never see rule text. Symbolic systems receive the
+    rules as executable code. Both facts enter the prior ledger.
+
+F6  BASIC PARSING (expression evaluation)  [REV-1, REV-5]
+    Task: evaluate an arithmetic expression string with 1-3 single-digit
+    operands (0-9), operators from {+,-,*}, at most one '*', standard
+    precedence ('*' binds before +,-; otherwise left-associative).
+    Variable length 1-5 tokens, padded to 5 with a PAD token.
+    Vocabulary: 10 digits + 3 operators + PAD = 14 symbols.
+    Input encoding: token IDs -> learned embedding table (14 x 6,
+    trainable), 5 positions concatenated -> 30-dim.
+    Output type: one integer.
+    [REV-1] Reachable set R6, enumeration-verified, asserted count 172: the
+    FULL interval [-81, 90] with no gaps. Class<->integer mapping fixed in
+    the manifest.
+    [REV-5] Expression census: the task space contains exactly 8,310 unique
+    valid expressions (10 one-token + 300 three-token + 8,000 five-token
+    forms), asserted by enumeration. Of these, 2,226 contain the digit 7 and
+    2,000 have the form "a (+|-) b * c" — the two holdout pools used by the
+    F6 generalization splits below. Feasibility check (asserted): the pool
+    free of both holdouts numbers 4,626 expressions >= the 2,500 needed for
+    train+val and the 800 needed by the remaining axes.
+    Neural decoding: softmax over 172 classes; argmax.
+    Scoring: exact value match.
+    [REV-5] F6 split design (in addition to the ordinary random split,
+    which serves as the in-distribution validation reference):
+    (a) UNSEEN-VALUES (operand holdout): training contains no expression
+        with digit 7; test draws 200 expressions containing at least one 7.
+    (b) UNSEEN-COMBINATIONS (structural form holdout): training excludes all
+        2,000 expressions of the form "a (+|-) b * c" (multiplication in the
+        second operator position); test draws 200 such expressions. This
+        tests whether the model learned precedence compositionally or only
+        the trained operator-position patterns.
+    (c) LONGER SEQUENCES: 7-token expressions (4 operands, 3 operators, at
+        most one '*', 5-digit value range re-derived and asserted). Fixed
+        5-token-window systems are structurally inapplicable (reported as
+        such, not scored 0).
+    (d) COMPLEXITY SCALING: parenthesized expressions (introduces '(' and
+        ')' tokens outside the 14-symbol vocabulary). Learned systems
+        structurally cannot encode these inputs; they must abstain; symbolic
+        systems handle them. Reported as an out-of-vocabulary axis.
+    (e) DISTRIBUTION SHIFT: digit frequencies skewed (digit 0-2 account for
+        60% of operand draws).
+    [REV-5] Mandatory F6 baselines reported on every split:
+    (f) FULL TRAINING-EXAMPLE MEMORIZATION BASELINE: exact lookup table over
+        the 2,000 training expressions. Self-accuracy on the training split
+        is 100% by construction (capacity check). On all disjoint test
+        splits the expected score is 0 by construction — the measured value
+        is reported as a leakage verification, not as a performance result.
+    (g) SYMBOLIC EVALUATION BASELINE: the independent reference evaluator
+        (identical algorithm family to the ground-truth evaluator but a
+        separate implementation). Expected 100% on all in-vocabulary splits;
+        abstains on the out-of-vocabulary axis. Reported as the ceiling
+        reference.
+
+4.1  Representation-prior register (unchanged in substance): fixed sequence
+     lengths (8 terms; 5-token window); input bounds used as normalization
+     constants (9, 99, 9999); output alphabets (49 / 5 / 17 / 172 classes)
+     given by output-layer structure; argsort decoder supplies permutation
+     validity in F2; rule-index symbols in F5; precedence-free flat
+     tokenization in F6. All items are accounted in the prior ledger
+     (Section 9, Part 3).
+
+4.6  Encoding-leak audit controls (revised controls list)  [REV-2]
+     Per family, the following zero-learning controls are measured on every
+     split and reported next to the learned systems' results:
+     - F1/F4/F5/F6: class-prior baseline (predict the split's most frequent
+       class — for F1/F5/F6 the modal value where defined);
+     - F2: random-score argsort control, reported BOTH analytically
+       (p(input) = prod m_v!/8!; E[p] = 2.0473e-05 under the declared
+       generation) and empirically per split (>= 10,000 trials)  [REV-2];
+     - F3: persistence baseline and fitted-rule baseline (Section F3(e), (f))
+       [REV-3];
+     - F6: memorization and symbolic evaluator baselines (Section F6(f), (g))
+       [REV-5].
+     The audit also verifies that normalization constants derive only from
+     declared generation bounds and that no split statistic leaks into any
+     system's encoding.
+
+4.7  Fairness conventions  [REV-7]
+     - All six systems receive byte-identical raw input records for every
+       split; no system sees any input the others do not.
+     - The learning systems S1, S4, S5, S6 receive the SAME training file
+       (byte-identical, same record count). S2/S3 receive no training data
+       by design (they need none); this asymmetry is declared, not hidden.
+     - Information is accounted through five separated channels:
+       (i) architecture, (ii) output alphabets, (iii) hand-written code,
+       (iv) training examples, (v) learned state. Per-system channel tables
+       are in Section 9 (Part 3).
+     - No conclusion that a system is "cheaper" may rest on artifact size
+       alone; it must include runtime cost (Q-B/Q-C) and the human-supplied
+       prior inventory (channels i-iii).
+
+4.8  Reproducibility conventions  [REV-8]
+     Dataset sizes per split and family, seed handling, exact split-
+     generation procedures, and all duplicate/leakage check procedures are
+     specified in Sections 8.1-8.3 and 8.8 (Part 2).
+
+================================================================================
+PART 2
+================================================================================
+
+SECTION 5 — NEURAL ARCHITECTURE AND PARAMETER BUDGET  [REV-6]
+
+5.1  Architecture family. Each family model is a fully connected MLP
+     (established, mathematically standard components only): dense layers
+     with ReLU hidden activations, linear output; cross-entropy loss for
+     classification families (F1/F4/F5/F6), RankNet pairwise logistic loss
+     for F2, MSE on the normalized target for F3. Reference implementation
+     in NumPy with hand-derived gradients, verified against finite
+     differences on a fixed sample at implementation time (verification
+     gate before any training run).
+
+5.2  Layer-by-layer parameter accounting (all counts asserted by
+     scripts/pz002_design_assertions.py; formula for a dense d->h->o block:
+     d*h + h + h*o + o):
+
+     F1 arithmetic   dense 5->24   = 5*24+24    =  144
+                     dense 24->49  = 24*49+49   = 1225        family = 1369
+     F2 sorting      dense 8->32   = 8*32+32    =  288
+                     dense 32->8   = 32*8+8     =  264        family =  552
+     F3 sequence     dense 8->24   = 8*24+24    =  216
+                     dense 24->1   = 24*1+1     =   25        family =  241
+     F4 pattern      dense 8->24   = 8*24+24    =  216
+                     dense 24->5   = 24*5+5     =  125        family =  341
+     F5 rule         dense 7->24   = 7*24+24    =  192
+                     dense 24->17  = 24*17+17   =  425        family =  617
+     F6 parsing      embedding 14x6             =   84
+                     dense 30->24  = 30*24+24   =  744
+                     dense 24->172 = 24*172+172 = 4300        family = 5128
+
+     GRAND TOTAL = 1369 + 552 + 241 + 341 + 617 + 5128 = 8,248 parameters.
+     The assertion script independently recomputes and asserts 8,248; any
+     implementation must re-run the same assertion against the instantiated
+     model before training.
+
+5.3  Budget interpretation (design decision, declared): the 1,000-10,000
+     budget applies to the TOTAL trainable parameter count of the neural
+     baseline (the deployed learned artifact of S4) = 8,248, within budget.
+     Per-family counts are reported for diagnosis; the smallest single
+     family model (F3, 241) is below 1,000, which is acceptable because the
+     bound is interpreted at system level.
+
+5.4  Storage, reported separately  [REV-6]:
+     - Model (learned state): 8,248 x 4 bytes = 32,992 bytes (fp32);
+       16,496 bytes (fp16) if a half-precision variant is adopted (declared
+       per run).
+     - Complete deployable system size: model + inference runtime (NumPy or
+       hand-rolled matmul + encoder/decoder code + I/O buffers) + any
+       manifest/mapping tables. The runtime portion is NOT yet measurable —
+       it is listed as pending measurement at implementation time and will
+       be reported in Q-C. No estimate is fabricated here.
+
+5.5  Training budget (fairness rule, pre-registered): per family, up to
+     100,000 gradient steps (batch 64, Adam, lr 1e-3, seeded Glorot-uniform
+     init) with early stopping on validation plateau (patience 10 evaluations
+     at every 1,000 steps). Capacity pilot: if a family ends training below
+     95% training-set accuracy, ONE documented parameter reallocation toward
+     that family (within the same 10,000 global cap) is permitted, must be
+     recorded in the manifest, and the affected models retrained. No other
+     mid-experiment architecture changes are permitted.
+
+SECTION 6 — EMBER-INSPIRED ERROR-GATED LEARNER (COMPLETE SPECIFICATION)
+
+6.1  Base predictor: the six S4 MLPs, trained to convergence on the training
+     split under the Section 5.5 budget, then FROZEN. No base-predictor
+     weights change after freezing, in any phase, in the primary experiment.
+
+6.2  Error calculation and storage gate, per task type:
+     - F1/F4/F5/F6 (classification): error = 1[top-1 prediction != target];
+       store the case iff error = 1.
+     - F3 (regression): error = |y_hat - y| in original units; store iff
+       error > 0.5 (i.e., the base prediction is not exact after rounding).
+     - F2 (sorting): error = 1[arranged sequence != independently sorted
+       sequence]; store iff error = 1.
+
+6.3  Case representation: (family_id, canonical input string, encoded
+     feature vector (same encoding as the base predictor), true output y,
+     base prediction y_hat_base). Raw feature+label sizes (int32; F6 int16):
+     F1 16, F2 64, F3 36, F4 36, F5 12, F6 12 bytes — 176 bytes per case
+     across all six families; at capacity C=1000 per family the raw store is
+     176,000 bytes (excludes runtime-object overhead, measured at
+     implementation). Canonical strings add bytes, measured at
+     implementation.
+
+6.4  Retrieval: EXACT 1-nearest-neighbor, brute-force scan over the family's
+     case store. Approximate retrieval is deliberately not used: with
+     C <= 1,000 cases per family, exactness costs little and removes an
+     uncontrolled error source.
+
+6.5  Distance metric, per family:
+     - F1: operands compared by Euclidean distance on (a/9, b/9); the
+       operator must match exactly or the case is not a candidate.
+     - F2: Euclidean on the 8-dim /99 vector.
+     - F3: Euclidean on the 8-dim /9999 vector.
+     - F4: Euclidean on the 8-dim /99 vector.
+     - F5: rule index must match exactly or the case is not a candidate;
+       numeric distance on x/9.
+     - F6: Hamming distance on the 5 token IDs (PAD-aware), divided by 5.
+     Match threshold delta: one scalar per family, tuned ONLY on the
+     validation split (grid over candidate radii; maximize combined-system
+     validation accuracy), then FROZEN for all test axes  [declared; see
+     open question OQ-6].
+
+6.6  Memory capacity: per family, swept over
+     C in {0, 10, 30, 100, 300, 1000}. C=0 is the ZERO-MEMORY BASELINE
+     (base predictor alone) and is a mandatory row in every results table.
+
+6.7  Eviction: FIFO (single allocation pass in fixed seeded order; when the
+     store is full, the oldest case is evicted). No utility scoring —
+     utility-based eviction would require inference-time statistics and is
+     avoided to keep the semantics clean and auditable.
+
+6.8  Allocation procedure (training phase, cost counted in Q-B): one offline
+     pass over the seeded-shuffled training split after base training. For
+     each example: compute base error (6.2); if error exceeds the gate and
+     the store is not full, store; if full, evict-then-store (6.7). The pass
+     costs N forward passes + N store operations, recorded.
+
+6.9  Inference behavior (primary experiment):
+     (1) encode x; (2) base forward -> y_hat; (3) exact 1-NN scan;
+     (4) if d_min <= delta: output the stored y_case (for F3, the stored
+     integer y_case directly); else (5) output y_hat. NO memory writes at
+     inference. Inference-time learning is PROHIBITED in the primary
+     experiment; if it is ever studied, it must be a separately labeled,
+     non-primary experiment with its own cost accounting.
+
+6.10 How a stored case can help with unseen test inputs (exact mechanism):
+     the override substitutes a stored TRUE label for the base prediction
+     when the test point lies within delta of a stored case. The override is
+     correct exactly when the stored label equals the test target — a
+     probability estimable on validation. It helps where base errors are
+     LOCAL and labels are locally constant near training support (decision
+     boundaries, rare operand combinations adjacent to seen ones). It fails
+     where (i) no case lies within delta (coverage gap), (ii) the base is
+     already correct (no headroom), or (iii) the true mapping varies within
+     delta faster than case density (interpolation failure). Consequence to
+     be MEASURED, not assumed: gains should concentrate on near-support axes
+     (unseen values adjacent to training ranges) and shrink toward zero on
+     long-sequence and structural-shift axes. The accuracy-vs-C curves per
+     family per split (6.6 sweep) quantify exactly this profile, mean +/- SD
+     over >= 5 seed roots; inference cost as a function of C (linear scan)
+     is reported alongside.
+
+SECTION 7 — LOOKUP AND HYBRID SPECIFICATIONS
+
+7.1  S1 Lookup: canonical serialization (8.1) -> hash map input->output;
+     capacity sweep identical to 6.6; filled by one pass over the training
+     split (store up to C, FIFO). Inference: exact probe; hit = stored y;
+     miss = abstain (counted incorrect; rate reported). Learned state =
+     table; no other mechanism.
+
+7.2  S6 Hybrid: exact probe first; hit = stored y; miss = the S2/S3 symbolic
+     engine computes the answer. No test-time writes in the primary
+     experiment. Learned state = table; human prior = the full symbolic
+     engine (accounted in the ledger, Section 9).
+
+7.3  Integrity gate for S1/S6: a property test asserts
+     canon(x) == canon(y) if and only if x == y on a fixed adversarial
+     sample; canonicalization bugs are silent leakage vectors and abort the
+     run. Expected-profile note (to be tested by hypothesis H5, Part 3): S6
+     accuracy on unseen-value and unseen-combination axes should equal S2/S3
+     accuracy within noise, because the lookup can only help on
+     training-supported inputs; a measured excess is a leakage alarm.
+
+SECTION 8 — BENCHMARK DESIGN AND INTEGRITY
+
+8.1  Exact duplicates and effective sample size  [REV-8]
+     Canonical serialization per family: F1 (a, b, op); F2 the raw 8-tuple
+     in given order; F3 the raw 8-term prefix; F4 the raw 8-tuple; F5
+     (rule_id, x); F6 the exact token string. Exact duplicate = identical
+     SHA-256 over the canonical form. Checks: (i) within-split duplicates
+     counted, reported, and folded into effective sample size (unique /
+     total); (ii) cross-split intersections (train-vs-val, train-vs-test,
+     val-vs-test) must be EMPTY — a hard gate; generation aborts on any
+     violation. The standalone checker script (8.8) recomputes all hashes
+     from the emitted files; its JSON report is archived.
+
+8.2  Near-duplicate policy  [REV-3, REV-8]
+     Definitions (fixed, reported per split pair as a count matrix):
+     - F1: same op AND |a-a'| <= 1 AND |b-b'| <= 1;
+     - F2: same multiset (order differs) OR L1 distance <= 2 on raw values;
+     - F3: same generator type AND identical t1..t4  [REV-3];
+     - F4: L1 distance <= 2 on the raw 8-tuple;
+     - F5: same rule AND |x-x'| <= 1;
+     - F6: same operator pattern AND Hamming distance <= 1 on digit
+       positions.
+     Policy: report only — no silent dropping. Every results table carries
+     both raw and near-duplicate-adjusted effective sample sizes.
+
+8.3  Dataset sizes, quotas, and separation  [REV-8]
+     Per family: train 2,000; in-distribution validation 500 (the ordinary
+     random split); five generalization axes at 200 each where applicable.
+     Quotas (generation-time enforced, counted in the manifest):
+     - F1: ~667 per operator in train/val; test axis composition declared
+       per axis.
+     - F3: 500 per generator in train; 125 per generator in val
+       [REV-3].
+     - F4: 400 per class in train; 100 per class in val (classes defined by
+       the 4.x precedence tests)  [REV-4].
+     - F5: ~333 per rule.
+     - F6: train/val drawn only from the no-7, no-"a(+|-)b*c" pool (4,626
+       expressions; feasibility asserted)  [REV-5].
+     Axis applicability per family (axes with no system-representable input
+     are still generated and reported as "structurally inapplicable" for the
+     affected systems, never silently dropped):
+     - F1: unseen-values (operands [10,19] — OUT-OF-ALPHABET axis: targets
+       generally leave R1; classification systems must abstain to be
+       correct; reported separately, never averaged into headline accuracy),
+       unseen-combinations (20 seeded held-out ordered pairs, all digits
+       still seen individually), longer N/A, complexity (three-operand
+       chains), distribution shift (80% of operands drawn from {0,1,2}).
+     - F2: unseen-values ([100,199] with the same /99 encoding —
+       out-of-normalization stress), unseen-combinations (duplicate-heavy
+       tuples, max multiplicity >= 3, held out of train), longer (N=12),
+       complexity (adversarial orderings: reverse-sorted, nearly-sorted,
+       sawtooth), distribution shift (bimodal values from {0..9} and
+       {90..99}).
+     - F3: unseen-values (parameter-range shifts, 4.b)  [REV-3],
+       unseen-combinations (in-range held-out parameter values: |d| in
+       {4,7}; geometric starts {5,15,25}; alternating p=7 or q=3; quadratic
+       a=40, b in {15,20}), longer (12-term prefix -> predict t13; fixed
+       8-term systems structurally inapplicable), complexity (cubic
+       generator t_n = a + b*n + c*n^2 + n^3 — outside ALL declared
+       generator families, so the fitted-rule baseline fails too, which is
+       the point of the axis), distribution shift (90% arithmetic
+       generator).
+     - F4: unseen-values (values from [100,199]; membership tests operate
+       on raw integers, so labels remain well-defined; /99 encoding stress
+       declared), unseen-combinations (in-range holdouts: arithmetic |d|=4;
+       geometric r=3; alternating p=7 or q=7; periodic period-4), longer
+       (length-16), complexity (period-8 blocks), distribution shift (60%
+       single class).
+     - F5: unseen-values (x in [10,19] — partially out-of-alphabet:
+       e.g., 2x in [20,38] leaves R5; same separate-reporting rule as F1),
+       unseen-combinations (12 seeded held-out (rule, x) pairs in range),
+       longer N/A, complexity (two-rule chains: apply rule i then rule j),
+       distribution shift (50% of queries use one rule).
+     - F6: the five axes defined in F6(a)-(e)  [REV-5].
+
+8.4  Distribution-shift definitions: the per-axis definitions above are the
+     normative ones; each axis's generation code and its declared parameter
+     ranges are written into the manifest, and the checker verifies emitted
+     files conform to the declared ranges (every emitted example is also
+     asserted to satisfy its family's target-membership gate, 8.8).
+
+8.5  Independent ground truth  [REV-4]
+     A second, independently written implementation per family, in a
+     different paradigm from any system under test, computes all targets and
+     labels:
+     - F1: harness integer arithmetic (independent of every system's
+       internal representation).
+     - F2: a mergesort implemented in the harness (no library sort),
+       cross-checked against the language's built-in stable sort on 1,000
+       random cases; 100% agreement required.
+     - F3: the generator's analytic t9, re-derived by an independent
+       recurrence evaluator from the emitted 9-term sequence; 100% agreement
+       required.
+     - F4: the precedence membership-test classifier (Section F4), written
+       independently of the generator; agreement WITH generator identities
+       is reported (differences occur exactly on multi-match samples and are
+       resolved by precedence)  [REV-4].
+     - F5: a table-driven direct application of the six rule definitions,
+       written separately from the S2 symbolic engine; 100% agreement
+       required (the engine is a system under test, the table is truth).
+     - F6: a recursive-descent evaluator with explicit precedence, separate
+       from any system; cross-checked on ALL 8,310 enumerated expressions;
+       100% agreement required.
+     Gate: ground-truth cross-validation must pass 100% before any system is
+     scored on that family.
+
+8.6  Encoding-leak audit: the Section 4.6 control baselines, the
+     normalization-constants check, and the following additional rule: no
+     system's code may read the generator, the ground-truth implementations,
+     or any test-split file; systems receive only serialized data files
+     (process-level separation, recorded in the run manifest).
+
+8.7  Information-channel accounting and fairness rules  [REV-7]
+     Five channels, reported per system (full tables in Section 9, Part 3):
+     (i) architecture; (ii) output alphabets; (iii) hand-written code;
+     (iv) training examples; (v) learned state. Rules:
+     - byte-identical raw inputs for all systems on every split;
+     - byte-identical training file for S1/S4/S5/S6; S2/S3 get none (their
+       knowledge is channel (iii), declared and measured in bytes/LOC and
+       decision count);
+     - no "smaller artifact therefore cheaper" claim without runtime cost
+       and the human-prior inventory included (this prohibits the
+       learned-state-size fallacy explicitly);
+     - any cross-system cost statement is made at matched accuracy
+       (Section 10, Part 3).
+
+8.8  Reproducibility  [REV-8]
+     (a) Seed handling: 5 master seed roots {101, 202, 303, 404, 505} for
+     the multi-seed protocol. All randomness (dataset generation, train/val/
+     test assignment, network init, shuffle order, memory-allocation pass)
+     is derived as a documented hash of (root, purpose-tag, family, split,
+     index) — no ambient randomness. Library versions and code state are
+     pinned in the run manifest.
+     (b) Split-generation procedure (ordered, per family): (1) generate a
+     candidate pool >= 3x the largest split need; (2) apply generation-time
+     assertions: target in declared reachable set (REV-1 gate), range
+     constraints, quota counters; (3) canonicalize and hash; (4) remove
+     within-pool exact duplicates (counted); (5) assign to splits per quota
+     with seeded shuffle; (6) run the leakage checks (8.1) — abort on any
+     cross-split exact-duplicate hit; (7) compute near-duplicate matrices
+     (8.2); (8) emit split files + manifest (SHA-256 of every file, config
+     dump, seed-derivation table, assertion counters, rejection and
+     multi-match counts, quota conformance).
+     (c) Duplicate/leakage checks are performed by a standalone checker
+     script that re-reads only the emitted files (never the generator's
+     memory), recomputes canonical hashes and near-duplicate matrices,
+     verifies quota conformance and target membership, and writes a JSON
+     report archived with the dataset. Scoring is permitted only after the
+     checker reports zero hard-gate violations.
+     (d) Statistical precision: with n=200 per axis cell, binomial sampling
+     error is ~3.5 points at p=0.5; all per-cell results are reported with
+     Wilson 95% intervals, and multi-seed SDs are reported separately.
+
+8.9  Scoring consistency (unchanged in substance): exact-match primary
+     metric everywhere; abstention = incorrect, abstention rate reported
+     separately; "structurally inapplicable" reported as N/A with reason;
+     out-of-alphabet axes reported separately from headline accuracy.
+
+8.10 OPEN DESIGN QUESTIONS (explicit, unresolved as of this revision)
+
+     OQ-1  Size-generalization variant: F2 (N=12), F3 (12-term), F6
+           (7-token) longer-sequence axes are structurally inapplicable to
+           the fixed-window S4/S5 architectures. Default for the primary
+           experiment: report N/A only. OPEN: whether to add a separate,
+           declared size-generalization neural variant (e.g., padded/
+           masked inputs) as an additional system row. Decision needed
+           before implementation.
+     OQ-2  Out-of-alphabet scoring: on F1/F5 unseen-values axes, correct
+           answers are unrepresentable for classification systems. Default:
+           abstention counts incorrect on standard axes; on out-of-alphabet
+           axes, "correct abstention" is reported as a separate metric, not
+           folded into accuracy. OPEN: confirm this convention or choose
+           strict incorrect-everywhere scoring.
+     OQ-3  Matched-accuracy target definition: per-family target = the
+           minimum validation accuracy among the systems being compared, or
+           a fixed target (e.g., 90%)? Default proposal in Section 10
+           (Part 3); OPEN until issued.
+     OQ-4  F4 "none" sampling distribution: default = i.i.d. uniform over
+           [0,99]. Alternative (structured-but-unlisted generators) would
+           change difficulty materially. OPEN: confirm default.
+     OQ-5  Near-duplicate thresholds (8.2) are policy choices; sensitivities
+           to alternative thresholds will be reported once. OPEN: whether
+           any alternative threshold should become primary.
+     OQ-6  EMBER delta threshold: default = tuned on validation only, frozen
+           for all test axes (6.5). OPEN: confirm no per-axis retuning.
+     OQ-7  Operation-count convention: default = report both MACs and FLOPs
+           (FLOP = 2 x MAC) for every measured system. OPEN: confirm.
+     OQ-8  (Standing) PZ-001 artifacts are absent from this environment, so
+           split sizes and axis definitions cannot be aligned with or
+           verified against PZ-001; PZ-002 proceeds with its own documented
+           provenance. If PZ-001 artifacts surface, a reconciliation pass is
+           required before results are compared across experiments.
+     OQ-9  (Standing) The original PZ-002 specification text is unavailable
+           in this record; the change list (Section 11, Part 3) is anchored
+           to the revision directive's characterization and must be
+           reconciled against the original text when it is available.
+
+================================================================================
+END OF PART 2 OF 3 (revision 2).
+Part 3 (on request): Section 9 prior-information budgets for all six systems
+(D3); Section 10 hypotheses H1-H6 with variables, thresholds, comparisons,
+falsification conditions (D4); Section 11 changes from the original
+specification (D2); Section 12 remaining unresolved design risks (D5);
+Section 13 recommendation on whether implementation is scientifically
+justified (D6).
+================================================================================
+

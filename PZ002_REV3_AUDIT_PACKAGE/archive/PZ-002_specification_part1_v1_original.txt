@@ -1,0 +1,253 @@
+================================================================================
+PROJECT ZERO — PZ-002 DESIGN REVISION
+REVISED EXPERIMENTAL SPECIFICATION — issued in numbered parts (Part 1 of 3)
+Revision date: 2026-11-28
+Status: DESIGN DOCUMENT. No PZ-002 experiment has been run. Nothing in this
+document is a measurement, a result, or a performance claim.
+Parts issued so far: Part 1 (Sections 1-4). Parts 2-3 appended when issued.
+================================================================================
+
+DELIVERABLES MAP (directive items -> sections)
+  D1  Revised specification ............ Sections 1-8 (Parts 1-2)
+  D3  Prior-information budget table ... Section 9  (Part 3)
+  D4  Hypotheses + falsification table . Section 10 (Part 3)
+  D2  Changes from original spec ....... Section 11 (Part 3)
+  D5  Unresolved design risks .......... Section 12 (Part 3)
+  D6  Implementation recommendation .... Section 13 (Part 3)
+
+RECORD STATUS (stated for the record, per project scientific rules)
+R1. This environment's project record contains no PZ-001 artifacts (no source
+    files, datasets, manifests, or result files) and no files containing the
+    PZ-001 audit report or the original PZ-002 specification text.
+R2. This revision therefore cites no empirical value from PZ-001 or from the
+    audit. Every quantity below is one of three kinds: (a) a protocol
+    definition fixed by this specification; (b) a design choice; (c) an
+    explicitly labeled estimate to be measured at implementation time.
+R3. No PZ-002 experiment has been run. Nothing in this document is a
+    measurement, a result, or a claim of performance.
+R4. If the completed audit report and the original PZ-002 specification exist
+    in another record, attach them to the project file; the change list
+    (Section 11) will be reconciled against the original text at that point.
+R5. PZ-001 will not be modified. The PZ-002 harness is written as independent
+    code and generates its own datasets with documented provenance; it will
+    not claim continuity with any unverified PZ-001 number.
+
+================================================================================
+SECTION 1 — SCOPE AND RESEARCH OBJECTIVE
+================================================================================
+
+1.1  Objective (unchanged from the PROJECT ZERO charter): investigate
+     computational principles that reduce the resources required to acquire
+     and use useful intelligence — training computation, inference
+     computation, RAM, persistent storage, memory traffic, and energy.
+
+1.2  Binding non-assumptions for all PZ-002 design and reporting:
+     (a) neural networks are not presumed to be the final solution;
+     (b) symbolic systems are not presumed inherently superior;
+     (c) smaller learned-state size is not presumed to imply lower total
+         resource consumption;
+     (d) success on these six synthetic families is not presumed to establish
+         general intelligence or to transfer beyond them.
+
+1.3  PZ-002 is a mechanism comparison at small scale. It produces evidence
+     about six mechanisms on six task families under matched reporting
+     conditions. It does not solve the charter problem and does not deliver a
+     verdict about any technology class.
+
+1.4  Prohibited claims: energy efficiency without physical measurement; an
+     overall "efficiency winner" derived from aggregated scores without
+     pre-declared, sensitivity-tested weighting; any extrapolation beyond the
+     six families and their declared ranges.
+
+================================================================================
+SECTION 2 — PRINCIPLE P0: THREE SEPARATED RESEARCH QUESTIONS
+================================================================================
+
+The experiment separates three questions that the previous phrasing tended to
+merge. They are different research questions and are measured separately.
+
+Q-A  LEARNABILITY — Can the system learn the task at all?
+     Metric: exact-match accuracy per (system x family x split) after
+     training, plus training-set fit (convergence evidence).
+
+Q-B  LEARNING COST — How much computational work does it require to learn
+     the task?
+     Metrics: machine training data (record count, bytes); machine training
+     time and computational work (instrumented operation count, wall-clock
+     seconds, peak training RAM, number of data passes); human specification
+     cost proxy (bytes/lines of human-authored specification and code
+     attributable to the system, plus the count of discrete design decisions
+     recorded in the prior-information ledger, Section 9). Energy is not
+     reported anywhere in PZ-002 (no physical measurement instrument exists
+     in this environment).
+
+Q-C  INFERENCE COST — How much computational work does it require to solve
+     new instances afterward?
+     Metrics: per-query wall-clock (median, IQR, p95 over >= 10,000 queries);
+     instrumented operations per query; estimated bytes moved (state read +
+     input/output + retrieval traffic); peak inference RAM; learned-state
+     size AND complete deployable artifact size (code + runtime + learned
+     state), reported as two separate numbers.
+
+2.1  Reporting rules:
+     (i)   all three blocks are reported for all six systems; any omission is
+           flagged as missing data, never left blank silently;
+     (ii)  no single efficiency score appears in the primary report; any
+           aggregate discussed must pre-declare its weighting and show
+           sensitivity to that weighting (directive requirement 2);
+     (iii) cross-system cost comparisons are made at matched accuracy only
+           (protocol in Section 10).
+
+================================================================================
+SECTION 3 — SYSTEMS UNDER COMPARISON
+================================================================================
+
+S1  Lookup / memorization — hash table from canonical input to output;
+    "learning" = storing training examples up to capacity.
+S2  Symbolic rules — human-authored per-family rules; no machine learning,
+    no machine training data.
+S3  Reusable procedures — human-authored algorithms (sorting routine,
+    expression evaluator, pattern tests, rule interpreter); no machine
+    learning.
+S4  Neural baseline — six small MLPs, one per family, fixed total parameter
+    budget (Section 5); established components only.
+S5  EMBER-inspired error-gated learner — the S4 networks as fixed base
+    predictors plus an error-gated case memory (Section 6).
+S6  Hybrid lookup + symbolic — lookup table with the S2/S3 symbolic engine as
+    fallback on miss (Section 7).
+
+Design notes:
+- S1-S3 are carried as controls so that the new learning systems are compared
+  against non-learning and non-neural references, not only against each other.
+- All six systems consume identical serialized test inputs, use identical
+  scoring, have no access to ground-truth implementations or test labels, and
+  perform no test-time adaptation in the primary experiment.
+
+================================================================================
+SECTION 4 — TASK FAMILIES AND INPUT/OUTPUT REPRESENTATIONS
+================================================================================
+
+(Directive requirement 3. Conventions for all systems: identical serialized
+inputs; normalization uses only fixed generation bounds declared in advance,
+never statistics computed from test data; scoring is exact match on the
+decoded output; abstention counts as incorrect and its rate is reported
+separately.)
+
+F1  INTEGER ARITHMETIC
+    Task: compute a op b; a,b in [0,9]; op in {+,-,*}.
+    Input encoding: (a/9, b/9, one-hot op (3)) -> 5-dim.
+    Output type: one integer. Reachable set R1 enumerated exhaustively:
+    49 values in [-9, 81] (verified by enumeration; NOT the full interval).
+    Neural decoding: softmax over 49 classes (class<->integer mapping table
+    fixed in the dataset manifest); argmax.
+    Scoring: exact integer match.
+
+F2  SORTING
+    Task: sort a sequence of N=8 integers in [0,99] ascending.
+    Input encoding: 8 values /99 -> 8-dim.
+    Output type: a permutation of 8 elements.
+    Neural decoding: the model emits one real score per element; the output
+    permutation is argsort of the scores (ascending; ties broken by element
+    index). A valid permutation is produced structurally for ANY score
+    vector — duplicate assignments are impossible by construction.
+    Training loss: RankNet-style pairwise logistic loss on score differences
+    (established method; Burges et al. 2005). Pairs with equal values are
+    excluded from the loss.
+    Scoring: sequence-level — the arranged sequence must equal the
+    independently sorted value sequence exactly; any valid permutation of
+    equal elements is accepted; permutation identity is never scored.
+
+F3  SEQUENCE CONTINUATION (regression family)
+    Task: given terms t1..t8, predict t9. Four generator types: arithmetic
+    (d in [-9,9], d != 0), geometric (r in {2,3}, start bounded), alternating
+    (+p/-q, p,q in [1,9]), quadratic (t_n = a + b*n + n^2, a in [0,50],
+    b in [0,20]). Generators resample until all nine terms lie in [0, 9999].
+    Input encoding: t1..t8, each /9999 -> 8-dim.
+    Output type: one integer in [0, 9999].
+    Neural decoding: linear regression unit; y_hat = round(clip(y_norm_hat *
+    9999, 0, 9999)).
+    Normalization: fixed generation bound 9999, declared in advance; never
+    derived from data statistics, so no test-set leakage is possible.
+    Error calculation: training loss = MSE on the normalized target;
+    reported metrics = MAE in original units, exact-match rate (rounded
+    integer equals t9), out-of-range/invalid-output rate.
+    Rationale for regression here: a 10,000-way output layer would exceed
+    the parameter budget by two orders of magnitude.
+
+F4  PATTERN RECOGNITION
+    Task: classify a length-8 integer sequence (values in [0,99]) into one of
+    5 generator classes {arithmetic, geometric, alternating, periodic block
+    (period 2 or 4), none-of-those}.
+    Input encoding: 8 values /99 -> 8-dim.
+    Output type: class in a fixed set of 5.
+    Neural decoding: softmax over 5; argmax.
+    Scoring: exact class match; labels are generator identities produced by
+    the independent data generator, never by any system under test.
+
+F5  RULE APPLICATION
+    Task: apply one of 6 declared rules {x+3, 2x, x-1, floor(x/2), 10-x,
+    (x+5) mod 10} to x in [0,9].
+    Input encoding: one-hot rule (6) + x/9 -> 7-dim.
+    Output type: one integer. Reachable set R5 enumerated: 17 values in
+    [-1, 18] (13, 15, 17 are unreachable — verified by enumeration).
+    Neural decoding: softmax over 17 classes (mapping table in manifest);
+    argmax.
+    Scoring: exact integer match.
+    Declared prior: the rule identity is given to learning systems as a
+    symbol (index); they never see rule text and must learn what each index
+    means from data. Symbolic systems receive the rules as executable code.
+    Both facts enter the prior-information ledger.
+
+F6  BASIC PARSING (expression evaluation)
+    Task: evaluate an arithmetic expression string with 1-3 single-digit
+    operands (0-9), operators from {+,-,*}, at most one '*', standard
+    precedence ('*' binds before +,-; otherwise left-associative).
+    Variable length 1-5 tokens, padded to 5 with a PAD token.
+    Vocabulary: 10 digits + 3 operators + PAD = 14 symbols.
+    Input encoding: token IDs -> learned embedding table (14 x 6, trainable),
+    5 positions concatenated -> 30-dim. (A factorized input layer; a fixed
+    one-hot input of 70 dims would be strictly less parameter-efficient.)
+    Output type: one integer. Reachable set R6 enumerated exhaustively: the
+    FULL interval [-81, 90], 172 values (verified by enumeration).
+    Neural decoding: softmax over 172 classes (mapping table in manifest);
+    argmax.
+    Scoring: exact value match.
+
+4.1  Representation-prior register. Each item below is human knowledge
+     supplied to the learning systems and will appear in the prior ledger
+     (Section 9): fixed sequence lengths (8 terms; 5-token window); input
+     value bounds used as normalization constants (9, 99, 9999); output
+     alphabets (49 / 5 / 17 / 172 classes) — the reachable output set is
+     given to the network by the output-layer structure; the argsort decoder
+     supplies permutation validity for free in F2; the rule-index symbols in
+     F5; the precedence-free flat tokenization in F6 (precedence itself must
+     be learned from data). The symbolic systems' equivalents — the rule text
+     and the algorithms — are far larger, and are accounted in the same
+     ledger rather than treated as "zero prior".
+
+4.2  Encoding-leak audit (does the input encoding accidentally hand the
+     network the answer structure?) is a dedicated integrity check in
+     Section 8, including control baselines: persistence baseline for F3
+     (predict t8), class-prior baseline for F1/F4/F5/F6, and a random-score
+     argsort control for F2 (quantifies what permutation validity alone is
+     worth: ~0 correctness, since a random permutation matches the sorted
+     sequence with probability 1/8! or lower for distinct values).
+
+================================================================================
+END OF PART 1 OF 3.
+Part 2 (on request): Section 5 neural architecture and verified parameter
+counts vs the 1,000-10,000 budget; Section 6 EMBER-inspired learner complete
+specification (base predictor, per-task error definitions and thresholds, case
+schema, exact retrieval and distance metric, capacity, eviction, allocation,
+inference behavior, zero-memory baseline, memory-growth measurement, mechanism
+and limits of case generalization); Section 7 lookup and hybrid
+specifications; Section 8 benchmark integrity (duplicates and effective sample
+size, near-duplicates, train/val/test separation, formal distribution-shift
+definitions, independent ground truth with cross-validation gate,
+encoding-leak audit, information-equivalence table, seeding).
+Part 3 (on request): Section 9 prior-information budgets for all six systems;
+Section 10 hypotheses H1-H6 with variables, thresholds, comparisons,
+falsification conditions; Section 11 changes from the original specification;
+Section 12 remaining unresolved design risks; Section 13 recommendation on
+whether implementation is scientifically justified.
+================================================================================
